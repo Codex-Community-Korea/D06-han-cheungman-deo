@@ -193,6 +193,17 @@ meter::-moz-meter-bar { background: #d9a561; }
 .floor-control-status { position: absolute; top: 71.6%; left: 74%; width: 12%; padding: .3rem; text-align: center; font-size: 1cqw; color: #fff; background: #111d; }
 .floor-control-scene .onemf-hud { position: absolute; top: 3%; left: 3%; }
 .game-overlay { position: absolute; left: 3%; bottom: 3%; width: min(64%, 720px); max-height: 78%; overflow-y: auto; padding: clamp(.6rem,1.4cqw,1rem); background: #151515e8; border: 1px solid #ffffff30; border-radius: 4px; color: #eee; }
+[data-phase='intro'] .game-overlay { top: 17%; bottom: 5%; width: 66%; max-height: none; padding: 0; border: 0; background: transparent; }
+.intro-briefing { min-height: 100%; display: grid; align-content: center; gap: clamp(.55rem, 1.4cqw, 1.25rem); padding: clamp(.8rem, 2.8cqw, 2.5rem); border: 1px solid #6b6a60; border-left: 3px solid #847067; background: repeating-linear-gradient(0deg, #ffffff03 0 1px, transparent 1px 4px), linear-gradient(110deg, #151513f2, #090a09f5); color: #e2dfd5; font-size: clamp(.72rem, 1.35cqw, 1.1rem); }
+.intro-briefing .dialogue-floor { color: #aaa69b; font: clamp(.65rem, 1cqw, .85rem)/1.4 ui-monospace, monospace; letter-spacing: .06em; }
+.game-overlay .intro-briefing h2 { margin-top: .3rem; color: #e8e3d6; font-size: clamp(1.3rem, 2.8cqw, 2.5rem); }
+.intro-story { display: grid; gap: .5em; }
+.intro-story p, .intro-instructions li { line-height: 1.6; }
+.intro-instructions { padding-top: .5em; border-top: 1px solid #66665a; }
+.intro-instructions h3 { color: #c9c5b6; margin-bottom: .4em; font-size: inherit; }
+.intro-instructions ul { padding-left: 1.2em; }
+.intro-briefing blockquote { color: #e5e0d6; border-color: #847067; font-size: inherit; font-family: 'AppleMyungjo', 'Batang', serif; }
+.intro-action { color: #b3afa4; font-size: .82em; }
 [data-phase='interview'] .game-overlay { left: 51%; bottom: 2%; transform: translateX(-50%); width: min(73%, 900px); max-height: 43%; padding: 0; background: transparent; border: 0; }
 .interview-dialogue {
   display: grid; gap: .45rem; padding: clamp(.65rem,1.25cqw,1.05rem);

@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import { createInitialState, gameReducer } from '../game/reducer'
 import { Profiles } from './Profiles'
+import { Intro } from './Intro'
 import { Transit } from './Transit'
 import { Interview } from './Interview'
 import { Boarding } from './Boarding'
@@ -86,12 +87,15 @@ test('숫자 조작판은 다음 층만 확인하며 과적 상태에서는 출�
 })
 
 test('B100 도입부는 빈 승강기의 닫힌 문과 출발 버튼을 표시한다', () => {
-  const html = renderToStaticMarkup(<FloorControl input="" onInput={noop} state={{ ...state, phase: 'intro' }} onDepart={noop} />)
+  const html = renderToStaticMarkup(<FloorControl input="" onInput={noop} state={{ ...state, phase: 'intro' }} onDepart={noop}><Intro /></FloorControl>)
   expect(html).toContain('/images/backgrounds/B100.png')
   expect(html).toContain('data-doors-open="false"')
   expect(html).toContain('aria-label="OK 출발"')
   expect(html).not.toContain('door-character')
   expect(html).toContain('B100.png')
+  expect(html).toContain('핵전쟁 이후')
+  expect(html).toContain('최대 3번 질문')
+  expect(html).toContain('OK 버튼을 눌러 운행을 시작하세요')
 })
 
 test('조작 화면과 주변 보기에서 같은 층수와 입력값을 메인 표시창에 표시한다', () => {
