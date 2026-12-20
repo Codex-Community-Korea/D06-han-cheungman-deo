@@ -7,7 +7,6 @@ import { characters } from '../data/characters'
 type Props = {
   state: State
   onToggle: (id: Id) => void
-  onDepart: () => void
 }
 
 export function PassengerList({ ids, aboard, onToggle }: {
@@ -35,20 +34,17 @@ export function LeftPassengers({ state }: { state: State }) {
   return state.left.length > 0 && <p className="muted">남겨진 사람 · {state.left.map(id => characters[id].name).join(', ')}</p>
 }
 
-export function Boarding({ state, onToggle, onDepart }: Props) {
+export function Boarding({ state, onToggle }: Props) {
   return (
     <section className="phase-panel">
       <h2>탑승 선택</h2>
-      <p className="muted">내린 사람은 다시 태울 수 없습니다.</p>
+      <p className="muted">출발 전에는 내린 사람을 다시 태울 수 있습니다.</p>
       <div className="passenger-columns">
         <div><h3>대기자</h3><PassengerList ids={waitingPassengers(state)} aboard={false} onToggle={onToggle} /></div>
         <div><h3>탑승 중</h3><PassengerList ids={state.aboard} aboard onToggle={onToggle} /></div>
       </div>
       <LeftPassengers state={state} />
       {!canDepart(state) && <p className="notice" role="alert">허용 하중 초과. 탑승자를 내려야 합니다.</p>}
-      <div className="actions">
-        <button className="primary" onClick={onDepart} disabled={!canDepart(state)}>다음 층 출발</button>
-      </div>
     </section>
   )
 }

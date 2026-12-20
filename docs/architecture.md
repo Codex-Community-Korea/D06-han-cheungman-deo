@@ -14,6 +14,8 @@
 | 도감 | 알아낸 비밀과 본 엔딩 (localStorage) | Should |
 | 그림·소리 | 초상화, 경보, 모터 소리 | Could |
 | 시점 이동 | 마우스로 시점을 좌우 각각 150도까지 이동, 층 도착과 면담 중 정면 고정 | Must |
+| 조작판 | 현재 운행 경로의 다음 층을 숫자 버튼으로 입력하거나 OK로 출발, C로 입력 초기화 | Must |
+| 운전실 화면 | 게임 시작 후 실제 승강기 이미지 전체를 표시하고 면담·탑승 선택을 화면 위에 배치 | Must |
 
 ## 기술 스택
 Vite, React, TypeScript, Vitest, OpenAI API (Vite 개발 서버 경유). DB와 라우터는 쓰지 않는다.
@@ -21,12 +23,13 @@ Vite, React, TypeScript, Vitest, OpenAI API (Vite 개발 서버 경유). DB와 �
 ## 화면
 | 화면 | 플레이어가 하는 일 | 다음 |
 |---|---|---|
-| Title | 시작, 도감 열기 | Profiles |
-| Transit | 승강기 이동 및 문 닫힘 | 도착 시 Profiles 또는 CableEvent/Ending |
+| Title | 시작, 도감 열기 | Intro |
+| Intro | B100에서 운전자 독백 후 OK 버튼으로 출발 | Transit |
+| Transit | 승강기 이동 및 문 닫힘 | 도착 시 Profiles, CableEvent 또는 Ending |
 | Profiles | 정면에서 문 열림 후 자동 면담 | Interview |
 | Interview | 현재 층 인물에게 최대 3번 질문 (건너뛰기 가능) | Boarding |
-| Boarding | 인물 태우기·내리기 | Transit |
-| CableEvent | B25에서 줄어든 한도 확인 | FinalChoice |
+| Boarding | 인물 태우기·내리기 | Transit 또는 B10의 FinalChoice |
+| CableEvent | B50에서 B40으로 이동 중 줄어든 한도 확인 | B40의 Profiles |
 | FinalChoice | 한도 안으로 내리고 출발, 또는 하중 초과 강제 출발 | Ending |
 | Ending | 무사 도착 또는 추락, 다시 하기 | Title |
 
@@ -41,7 +44,7 @@ Vite, React, TypeScript, Vitest, OpenAI API (Vite 개발 서버 경유). DB와 �
 | 범죄자 | 70 |
 
 - **허용 하중(kg) = 120 + 4 × 내구도.** 내구도는 100에서 시작한다.
-- 무혁 사건(B50): 내구도 -15. 케이블 손상(B25): -70. 정비공이 타 있으면 +40.
+- 무혁 사건(B20): 내구도 -15. 케이블 손상(B50 → B40): -70. 정비공이 타 있으면 +40.
 
 | 상황 | 내구도 (사건 없음 / 있음) | 허용 하중 |
 |---|---|---|
@@ -49,30 +52,30 @@ Vite, React, TypeScript, Vitest, OpenAI API (Vite 개발 서버 경유). DB와 �
 | 손상 후, 정비공 탑승 | 70 / 55 | 400 / 340 |
 | 손상 후, 정비공 없음 | 30 / 15 | 240 / 180 |
 
-- 정비공을 내리면 +40도 사라진다.
+- 케이블 손상 후 정비공을 내리면 +40도 사라지고, 같은 층에서 다시 태우면 회복된다.
 - 여섯 팀은 480kg이라 손상 후에는 반드시 누군가 남는다.
-- 일반 층에서는 하중이 한도 이하일 때만 출발할 수 있다. B25 최종 선택에서 하중 초과 상태로 강제 출발하면 추락한다.
+- 일반 층에서는 하중이 한도 이하일 때만 출발할 수 있다. B10 최종 선택에서 하중 초과 상태로 강제 출발하면 추락한다.
 
 ## 층별 탑승
 | 층 | 일 | 새 대기자 | 모두 태웠을 때 누적 |
 |---|---|---|---|
-| B100 | 시작 | 가족 | 110kg |
-| B90 | 정차 | 의사 | 190kg |
-| B80 | 정차 | 정비공 | 295kg |
-| B75 | 정차 | 윤서 어머니 | 355kg |
-| B65 | 정차 | 범죄자 | 425kg |
-| B50 | 정차. 범죄자가 타 있으면 50%로 무혁 사건 | 노인 | 480kg |
-| B25 | 케이블 손상, 최종 선택 | 없음 | |
+| B100 | 시작, 독백 | 없음 | 0kg |
+| B80 | 첫 정차 | 가족 | 110kg |
+| B60 | 정차 | 정비공 | 215kg |
+| B50 | 정차 | 윤서 어머니 | 275kg |
+| B40 | 이동 중 케이블 손상 후 정차 | 범죄자 | 345kg |
+| B20 | 정차. 범죄자가 타 있으면 50%로 무혁 사건 | 노인 | 400kg |
+| B10 | 의사 면담 및 탑승 선택 후 최종 선택 | 의사 | 480kg |
 | 1F | 도착, 엔딩 | | |
 
-- 가족은 B100에만 있고, 어느 층에서든 내릴 수 있다. 한 번 내린 인물은 다시 타지 못한다.
+- 한 정차층에는 한 팀만 등장한다. 일반 정차층에서는 출발하기 전까지 내린 인물을 다시 태울 수 있고, 출발하면 남겨진 인물로 기록한다.
 - 범죄자를 태우기 전에 그를 노리는 사람이 있다는 단서를 보여 준다.
 - 시연용으로 `VITE_FORCE_AMBUSH=true`를 설정하면 무혁이 탑승 중인 경우 반드시 사건이 발생한다.
 
 ## 상태
-    Phase = 'title' | 'transit' | 'profiles' | 'interview' | 'boarding' | 'cable' | 'final' | 'ending'
+    Phase = 'title' | 'intro' | 'transit' | 'profiles' | 'interview' | 'boarding' | 'cable' | 'final' | 'ending'
     Id    = 'family' | 'doctor' | 'mechanic' | 'elder' | 'mother' | 'criminal'
-    State = { phase, floor: 100 | 90 | 80 | 75 | 65 | 50 | 25 | 1, fromFloor: Floor | null, durability, ambushed: boolean, left: Id[], aboard: Id[], chats: Record<Id, Message[]>, found: Id[] }
+    State = { phase, floor: 100 | 80 | 60 | 50 | 40 | 20 | 10 | 1, fromFloor: Floor | null, durability, cableDamaged: boolean, ambushed: boolean, left: Id[], disembarked: Id[], aboard: Id[], chats: Record<Id, Message[]>, found: Id[] }
     Action = next | toggle(id) | asked(characterId, question, reply, revealed) | depart(ambushRoll, force) | restart
 
 남은 질문 수 = 3 - 해당 대화의 사용자 메시지 수
@@ -134,6 +137,7 @@ One-More-Floor/
     │   ├── GameHud.tsx
     │   ├── Cabin360.tsx
     │   ├── Portrait.tsx
+    │   ├── FloorControl.tsx
     │   └── screens.test.tsx
     ├── ai/                  (B)
     │   ├── client.ts
@@ -189,7 +193,7 @@ A는 "게임이 돌아가게", B는 "인물이 말하게" 맡는다.
 | 1~2.5 | reducer, 하중 계산, 테스트 | 대화 API, 4명 프롬프트 (가족·의사·정비공·노인) |
 | 2.5~4 | 화면 연결 (Title~Boarding) | `Interview`에 연결할 `client.ts`, 기본 대사 |
 | 4~5 (함께) | 합치기, B100부터 1F까지 한 판 통과 | 같음 |
-| 5~6 | B50 사건, Ending, 도감 | 은정·무혁 추가, 후일담 |
+| 5~6 | B20 사건, Ending, 도감 | 은정·무혁 추가, 후일담 |
 | 6~7 (함께) | 버그 수정, 시연 연습 | 같음 |
 
 5시간에 한 판이 안 돌면 은정·무혁과 도감을 뺀다.

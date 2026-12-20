@@ -1,5 +1,5 @@
-export type Phase = 'title' | 'transit' | 'profiles' | 'interview' | 'boarding' | 'cable' | 'final' | 'ending'
-export type Floor = 100 | 90 | 80 | 75 | 65 | 50 | 25 | 1
+export type Phase = 'title' | 'intro' | 'transit' | 'profiles' | 'interview' | 'boarding' | 'cable' | 'final' | 'ending'
+export type Floor = 100 | 80 | 60 | 50 | 40 | 20 | 10 | 1
 export type Id = 'family' | 'doctor' | 'mechanic' | 'elder' | 'mother' | 'criminal'
 
 export type Message = {
@@ -12,8 +12,10 @@ export type State = {
   floor: Floor
   fromFloor: Floor | null
   durability: number
+  cableDamaged: boolean
   ambushed: boolean
   left: Id[]
+  disembarked: Id[]
   aboard: Id[]
   chats: Record<Id, Message[]>
   found: Id[]

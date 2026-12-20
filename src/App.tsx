@@ -3,18 +3,17 @@ import type { PointerEvent } from 'react'
 import type { ChatResponse, Id } from './types'
 import { createInitialState, gameReducer } from './game/reducer'
 import { Title } from './components/Title'
-import { GameHud } from './components/GameHud'
-import { Profiles } from './components/Profiles'
-import { Transit } from './components/Transit'
 import { Interview } from './components/Interview'
 import type { ChatClient } from './ai/client'
 import { previewChat } from './ai/fallback'
 import { eventText } from './data/events'
+import { AMBUSH_FLOOR } from './game/roster'
 import { Boarding } from './components/Boarding'
 import { CableEvent } from './components/CableEvent'
 import { FinalChoice } from './components/FinalChoice'
 import { Ending } from './components/Ending'
 import { Cabin360 } from './components/Cabin360'
+import { FloorControl } from './components/FloorControl'
 import { advanceCamera, cameraViewAt, canLookAround, FRONT_VIEW } from './game/camera'
 
 export default function App({ requestChat = previewChat, cameraPreview = false }: {
@@ -23,6 +22,7 @@ export default function App({ requestChat = previewChat, cameraPreview = false }
 } = {}) {
   const [state, dispatch] = useReducer(gameReducer, undefined, createInitialState)
   const [looking, setLooking] = useState(false)
+  const [exited, setExited] = useState(false)
   const cube = useRef<HTMLDivElement>(null)
   const currentView = useRef(FRONT_VIEW)
   const targetView = useRef(FRONT_VIEW)
@@ -81,37 +81,42 @@ export default function App({ requestChat = previewChat, cameraPreview = false }
   })
 
   function handlePointerMove(event: PointerEvent<HTMLElement>) {
-    if (!canLook || event.pointerType !== 'mouse') return
+    if (!canLook || (!looking && !cameraPreview) || event.pointerType !== 'mouse') return
     targetView.current = cameraViewAt(event.clientX, event.clientY, window.innerWidth, window.innerHeight)
     if (frame.current === null) frame.current = requestAnimationFrame(animateView)
+  }
+
+  if (exited) return <main className="exit-screen"><p>운행 시스템 종료</p></main>
+  if (state.phase === 'title' && !cameraPreview) {
+    return <Title onStart={next} onExit={() => {
+      setExited(true)
+      if (window.opener) window.close()
+    }} />
   }
 
   return (
     <main className="game-shell" data-phase={cameraPreview ? 'camera-preview' : state.phase} data-looking={looking || cameraPreview}
       onPointerMove={handlePointerMove}>
-      <Cabin360 cubeRef={cube} />
-      {canLook && !cameraPreview && (
-        <div className="camera-controls">
-          <button type="button" onClick={() => setLooking(!looking)} aria-pressed={looking}>
-            {looking ? '조작 화면으로 돌아가기' : '주변 보기'}
-          </button>
-        </div>
-      )}
-      <div className="terminal" hidden={looking || cameraPreview}>
-        {state.phase === 'title' ? <Title onStart={next} /> : (
-          <>
-            <GameHud state={state} />
-            {state.phase !== 'transit' && state.floor === 50 && state.ambushed && <p className="notice" role="alert">{eventText.ambush}</p>}
-            {state.phase === 'transit' && <Transit state={state} />}
-            {state.phase === 'profiles' && <Profiles state={state} />}
+      {(looking || cameraPreview) && <Cabin360 cubeRef={cube}
+        onReturn={cameraPreview ? undefined : () => { resetView(); setLooking(false) }} />}
+      {!cameraPreview && (
+        <FloorControl state={state} hidden={looking} onDepart={() => depart()}
+          onLookAround={canLook ? () => { resetView(); setLooking(true) } : undefined}>
+          {state.phase !== 'profiles' && state.phase !== 'transit' && <div className="game-overlay">
+            {state.floor === AMBUSH_FLOOR && state.ambushed && <p className="notice" role="alert">{eventText.ambush}</p>}
+            {state.phase === 'intro' && <section className="interview-dialogue" aria-label="운전자의 독백">
+              <span className="dialogue-clue">B100 · 운전자</span>
+              <blockquote>한 층만 더 올라가면… 누군가는 기다리고 있겠지. 어떻게든 지상까지 가야 해.</blockquote>
+              <p className="dialogue-clue">조작판의 OK 버튼을 눌러 운행을 시작하세요.</p>
+            </section>}
             {state.phase === 'interview' && <Interview state={state} requestChat={requestChat} onAnswer={answer} onNext={next} preview={requestChat === previewChat} />}
-            {state.phase === 'boarding' && <Boarding state={state} onToggle={toggle} onDepart={() => depart()} />}
+            {state.phase === 'boarding' && <Boarding state={state} onToggle={toggle} />}
             {state.phase === 'cable' && <CableEvent state={state} onNext={next} />}
             {state.phase === 'final' && <FinalChoice state={state} onToggle={toggle} onDepart={depart} />}
             {state.phase === 'ending' && <Ending state={state} onRestart={() => dispatch({ type: 'restart' })} />}
-          </>
-        )}
-      </div>
+          </div>}
+        </FloorControl>
+      )}
     </main>
   )
 }

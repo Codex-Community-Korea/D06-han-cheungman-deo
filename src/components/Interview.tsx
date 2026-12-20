@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { ChatResponse, Id, State } from '../types'
 import type { ChatClient } from '../ai/client'
@@ -6,7 +6,6 @@ import { fallbackReply } from '../ai/fallback'
 import { remainingQuestions, waitingPassengers } from '../game/reducer'
 import { characters } from '../data/characters'
 import { eventText } from '../data/events'
-import { Portrait } from './Portrait'
 
 type Props = {
   state: State
@@ -22,7 +21,13 @@ export function Interview({ state, requestChat, onAnswer, onNext, preview }: Pro
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
   const inFlight = useRef(false)
+  const log = useRef<HTMLDivElement>(null)
   const remaining = active ? remainingQuestions(state, active) : 0
+  const messageCount = active ? state.chats[active].length : 0
+
+  useEffect(() => {
+    if (log.current) log.current.scrollTop = log.current.scrollHeight
+  }, [active, messageCount, pending])
 
   async function ask(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -51,19 +56,17 @@ export function Interview({ state, requestChat, onAnswer, onNext, preview }: Pro
   }
 
   return (
-    <section className="phase-panel">
-      <div className="section-heading">
-        <h2>면담</h2>
-        {preview && <span className="terminal-label">임시 응답 사용 중</span>}
-      </div>
+    <section className="interview-dialogue" aria-label="캐릭터 면담">
       {active && (
-        <div className="interview-terminal">
+        <>
+          <header className="dialogue-heading">
+            <div><span className="dialogue-floor">B{state.floor} · 면담 기록</span><h2>{characters[active].name}</h2></div>
+            <span>남은 질문 {remaining}회</span>
+          </header>
+          <p className="dialogue-clue"><strong>관찰 단서</strong> {characters[active].clue}</p>
+          {preview && <p className="dialogue-clue">임시 응답 사용 중</p>}
           {active === 'criminal' && <p className="notice">{eventText.criminalWarning}</p>}
-          <div className="interview-profile">
-            <Portrait id={active} />
-            <div><h3>{characters[active].name}</h3><p className="muted">{characters[active].clue}</p></div>
-          </div>
-          <div className="dialogue" role="log" aria-label="대화 기록">
+          <div className="dialogue-log" ref={log} role="log" aria-label="대화 기록">
             <p className="message character-message">{characters[active].greeting}</p>
             {state.chats[active].map((message, index) => (
               <p key={index} className={`message ${message.role === 'user' ? 'user-message' : 'character-message'}`}>
@@ -75,16 +78,13 @@ export function Interview({ state, requestChat, onAnswer, onNext, preview }: Pro
           </div>
           {error && <p className="notice" role="alert">{error}</p>}
           <form className="question-form" onSubmit={ask}>
-            <label htmlFor="question">남은 질문 {remaining}회</label>
-            <div>
-              <input id="question" value={question} onChange={event => setQuestion(event.target.value)}
-                maxLength={100} disabled={pending || remaining === 0} placeholder="단서를 바탕으로 질문하세요" required />
-              <button className="primary" disabled={pending || remaining === 0 || !question.trim()}>질문</button>
-            </div>
+            <input id="question" aria-label="캐릭터에게 질문" value={question} onChange={event => setQuestion(event.target.value)}
+              maxLength={100} disabled={pending || remaining === 0} placeholder="단서를 바탕으로 질문하세요" required />
+            <button className="primary" disabled={pending || remaining === 0 || !question.trim()}>질문</button>
+            <button type="button" disabled={pending} onClick={onNext}>탑승 선택</button>
           </form>
-        </div>
+        </>
       )}
-      <div className="actions"><button className="primary" disabled={pending} onClick={onNext}>탑승 선택</button></div>
     </section>
   )
 }

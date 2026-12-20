@@ -6,6 +6,7 @@
 - `feat/game-engine`
 - `feat/game-screens`
 - `feat/asset-integration`
+- `feat/game-controls`
 - `feat/game-effects`
 - `feat/codex`
 

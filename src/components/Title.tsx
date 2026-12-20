@@ -1,11 +1,11 @@
-export function Title({ onStart }: { onStart: () => void }) {
+export function Title({ onStart, onExit }: { onStart: () => void; onExit: () => void }) {
   return (
-    <section className="title-screen">
-      <p className="terminal-label">비상 승강기 운전실</p>
-      <h1>한 층만 더</h1>
-      <p className="title-subtitle">ONE MORE FLOOR</p>
-      <p className="story-intro">공기 정화기가 곧 멈춘다. 마지막 승강기를 운전해 지상까지 살아남아야 한다.</p>
-      <button className="primary" onClick={onStart}>게임 시작</button>
-    </section>
+    <main className="title-screen">
+      <div className="title-scene">
+        <img src="/images/backgrounds/game-start.png" alt="한 층만 더 · 비상 승강기 운전실" width={1672} height={941} />
+        <button className="title-hotspot title-start" type="button" aria-label="운행 시작" onClick={onStart} />
+        <button className="title-hotspot title-exit" type="button" aria-label="종료" onClick={onExit} />
+      </div>
+    </main>
   )
 }
