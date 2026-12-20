@@ -1,4 +1,5 @@
 import type { Action, Id, State } from '../types'
+import { MAX_QUESTIONS } from '../types'
 import { resolveEnding } from './ending'
 import { canDepart } from './load'
 import { AMBUSH_FLOOR, arrivals, CABLE_FLOOR, nextFloor } from './roster'
@@ -26,7 +27,7 @@ export function waitingPassengers(state: State): Id[] {
 }
 
 export function remainingQuestions(state: State, id: Id): number {
-  return 3 - state.chats[id].filter(message => message.role === 'user').length
+  return MAX_QUESTIONS - state.chats[id].filter(message => message.role === 'user').length
 }
 
 export function gameReducer(state: State, action: Action): State {

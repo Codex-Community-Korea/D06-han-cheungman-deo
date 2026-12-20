@@ -14,12 +14,13 @@ test('서버는 캐릭터와 질문 횟수, 길이, 메시지 순서를 검사�
   expect(parseChatRequest({ ...request, characterId: '__proto__' })).toBeNull()
   expect(parseChatRequest({ ...request, messages: [{ role: 'system', content: '비밀' }] })).toBeNull()
   expect(parseChatRequest({ ...request, messages: [{ role: 'user', content: '가'.repeat(101) }] })).toBeNull()
-  expect(parseChatRequest({ ...request, messages: [
-    { role: 'user', content: '질문' }, { role: 'assistant', content: '답' },
-    { role: 'user', content: '질문' }, { role: 'assistant', content: '답' },
-    { role: 'user', content: '질문' }, { role: 'assistant', content: '답' },
-    { role: 'user', content: '네번째 질문' },
-  ] })).toBeNull()
+  const fifth = { ...request, messages: Array.from({ length: 9 }, (_, index) => ({
+    role: index % 2 === 0 ? 'user' : 'assistant', content: '대화',
+  })) }
+  const fourth = { ...fifth, messages: fifth.messages.slice(0, 7) }
+  expect(parseChatRequest(fourth)).toEqual(fourth)
+  expect(parseChatRequest(fifth)).toEqual(fifth)
+  expect(parseChatRequest({ ...fifth, messages: [...fifth.messages, { role: 'assistant', content: '답' }, { role: 'user', content: '여섯 번째 질문' }] })).toBeNull()
 })
 
 test('인물 프롬프트와 구조화 응답을 서버에서 사용한다', async () => {

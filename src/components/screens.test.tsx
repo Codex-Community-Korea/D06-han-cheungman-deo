@@ -35,9 +35,9 @@ test('승강기 이동 화면은 출발 층과 도착 층, 닫힌 문 상태를 
   expect(html).toContain('문 닫힘')
 })
 
-test('현재 층 면담 대상만 표시하고 세 질문을 사용하면 입력을 잠근다', () => {
+test('현재 층 면담 대상만 표시하고 다섯 질문을 사용하면 입력을 잠근다', () => {
   let interview: State = { ...state, floor: 80, phase: 'interview' }
-  for (let index = 0; index < 3; index++) {
+  for (let index = 0; index < 5; index++) {
     interview = gameReducer(interview, {
       type: 'asked', characterId: 'family', question: '질문', reply: '답', revealed: false,
     })
@@ -94,7 +94,7 @@ test('B100 도입부는 빈 승강기의 닫힌 문과 출발 버튼을 표시�
   expect(html).not.toContain('door-character')
   expect(html).toContain('B100.png')
   expect(html).toContain('핵전쟁 이후')
-  expect(html).toContain('최대 3번 질문')
+  expect(html).toMatch(/최대 .*5.*번 질문/)
   expect(html).toContain('OK 버튼을 눌러 운행을 시작하세요')
 })
 

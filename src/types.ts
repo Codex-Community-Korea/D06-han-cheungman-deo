@@ -2,6 +2,8 @@ export type Phase = 'title' | 'intro' | 'transit' | 'profiles' | 'interview' | '
 export type Floor = 100 | 80 | 60 | 50 | 40 | 20 | 10 | 1
 export type Id = 'family' | 'doctor' | 'mechanic' | 'elder' | 'mother' | 'criminal'
 
+export const MAX_QUESTIONS = 5
+
 export type Message = {
   role: 'user' | 'assistant'
   content: string

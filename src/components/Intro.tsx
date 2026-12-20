@@ -1,3 +1,5 @@
+import { MAX_QUESTIONS } from '../types'
+
 export function Intro() {
   return (
     <section className="intro-briefing" aria-label="게임 배경과 운행 안내">
@@ -13,7 +15,7 @@ export function Intro() {
       <div className="intro-instructions">
         <h3>운행 규정</h3>
         <ul>
-          <li>정차층의 인물에게 최대 3번 질문하고 탑승 여부를 결정한다.</li>
+          <li>정차층의 인물에게 최대 {MAX_QUESTIONS}번 질문하고 탑승 여부를 결정한다.</li>
           <li>하중과 내구도를 확인하며 지상까지 이동한다.</li>
           <li>출발하기 전까지 승객을 태우거나 내릴 수 있다.</li>
         </ul>

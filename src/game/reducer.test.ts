@@ -153,7 +153,7 @@ describe('게임 진행', () => {
       expect(state.floor).toBe(floor)
       expect(waitingPassengers(state)).toEqual([id])
       state = apply(state, { type: 'next' })
-      expect(remainingQuestions(state, id)).toBe(3)
+      expect(remainingQuestions(state, id)).toBe(5)
       state = apply(state, { type: 'next' }, { type: 'toggle', id })
       const moving = depart(state)
       if (floor === 10) {
@@ -188,7 +188,7 @@ describe('게임 진행', () => {
   })
 })
 
-test('캐릭터별 세 번의 질문과 공개 정보만 기록한다', () => {
+test('캐릭터별 다섯 번의 질문과 공개 정보만 기록한다', () => {
   const interview = apply(travel(apply(createInitialState(), { type: 'next' })), { type: 'next' })
   const asked: Action = { type: 'asked', characterId: 'family', question: '질문', reply: '답', revealed: true }
   expect(apply(interview, { ...asked, characterId: 'elder' })).toBe(interview)
@@ -196,10 +196,10 @@ test('캐릭터별 세 번의 질문과 공개 정보만 기록한다', () => {
   expect(apply(interview, { ...asked, question: ' ' })).toBe(interview)
   expect(apply(interview, { ...asked, question: '가'.repeat(101) })).toBe(interview)
   expect(apply(interview, { ...asked, reply: '' })).toBe(interview)
-  const answered = apply(interview, asked, asked, asked)
+  const answered = apply(interview, asked, asked, asked, asked, asked)
   expect(remainingQuestions(answered, 'family')).toBe(0)
-  expect(remainingQuestions(answered, 'doctor')).toBe(3)
-  expect(answered.chats.family).toHaveLength(6)
+  expect(remainingQuestions(answered, 'doctor')).toBe(5)
+  expect(answered.chats.family).toHaveLength(10)
   expect(answered.found).toEqual(['family'])
   expect(answered.aboard).toEqual(interview.aboard)
   expect(answered.durability).toBe(interview.durability)

@@ -1,6 +1,7 @@
 import type { Plugin } from 'vite'
 import type { IncomingMessage } from 'node:http'
 import type { ChatRequest, ChatResponse, Id, Message } from '../src/types'
+import { MAX_QUESTIONS } from '../src/types.ts'
 import { commonPrompt, prompts } from './prompts.ts'
 
 const MAX_BODY_BYTES = 16_384
@@ -11,7 +12,7 @@ export function parseChatRequest(value: unknown): ChatRequest | null {
     !('characterId' in value) || typeof value.characterId !== 'string' ||
     !Object.hasOwn(prompts, value.characterId) ||
     !('messages' in value) || !Array.isArray(value.messages) ||
-    ![1, 3, 5].includes(value.messages.length)) return null
+    value.messages.length % 2 !== 1 || value.messages.length > MAX_QUESTIONS * 2 - 1) return null
 
   const messages: Message[] = []
   for (const [index, message] of value.messages.entries()) {
