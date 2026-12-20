@@ -12,7 +12,8 @@ import { FinalChoice } from './FinalChoice'
 import { canConfirmFloor, FloorControl } from './FloorControl'
 import { Cabin360 } from './Cabin360'
 import { Ending } from './Ending'
-import { floors } from '../game/roster'
+import { floors, weights } from '../game/roster'
+import { passengerMotion } from '../game/passengerMotion'
 import type { State } from '../types'
 
 const noop = () => {}
@@ -285,4 +286,15 @@ test('일반 과적 추락은 두식과 유진의 작별 장면 없이 승강로
   expect(html).toContain('ele_shaft.png')
   expect(html).not.toContain('greed-farewell')
   expect(html).not.toContain('OK 출발')
+})
+
+test('첫 하차 장면에서 각 인물의 뒷모습 파일을 사용한다', () => {
+  for (const id of Object.keys(weights) as (keyof typeof weights)[]) {
+    const aboard: State = { ...state, phase: 'boarding', aboard: [id] }
+    const motion = passengerMotion(aboard, { type: 'toggle', id }, new Set())
+    const html = renderToStaticMarkup(<FloorControl input="" onInput={noop} state={aboard} motion={motion} onDepart={noop} />)
+    const path = `/images/characters/${id}-back.png`
+    expect(html).toContain(path)
+    expect(existsSync(`public${path}`)).toBe(true)
+  }
 })

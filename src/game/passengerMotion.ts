@@ -7,11 +7,12 @@ type PassengerAction = Extract<Action, { type: 'toggle' | 'depart' }>
 export function passengerMotion(state: State, action: PassengerAction, seen: ReadonlySet<string>) {
   if (action.type === 'depart') {
     if (!mechanicWillFollow(state) || (state.phase === 'boarding' && state.floor === 10)) return
-    return { kind: 'farewell', action, key: 'farewell', quick: false } as const
+    return { kind: 'farewell', action, key: 'exit:mechanic', quick: false, showBack: !seen.has('exit:mechanic') } as const
   }
   const kind = state.aboard.includes(action.id) ? 'exit' : 'enter'
   const key = `${kind}:${action.id}`
-  return { kind, action, key, quick: seen.has(key) } as const
+  const quick = seen.has(key)
+  return { kind, action, key, quick, showBack: kind === 'exit' && !quick } as const
 }
 
 export type PassengerMotion = NonNullable<ReturnType<typeof passengerMotion>>
@@ -33,6 +34,10 @@ export function animatePassenger(root: HTMLElement, motion: PassengerMotion, ste
     timeline.fromTo(actor, { opacity: entering ? 1 : 0 }, {
       opacity: entering ? 0 : 1, duration: .45, ease: 'sine.inOut',
     }, entering ? .75 : 0)
+    if (motion.showBack) {
+      timeline.to(actor.querySelector('.passenger-back'), { opacity: 0, duration: .2 }, 1)
+      timeline.from(actor.querySelector('.passenger-front'), { opacity: 0, duration: .2 }, 1)
+    }
     timeline.call(step, [], .25).call(step, [], .79)
     if (farewell) timeline.call(close, [], 1.85)
     if (!entering) timeline.to({}, { duration: farewell ? 1.15 : .3 })

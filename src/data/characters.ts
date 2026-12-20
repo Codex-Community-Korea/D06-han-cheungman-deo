@@ -7,12 +7,14 @@ export type CharacterPreview = {
   clue: string
   greeting: string
   portrait?: string
+  back: string
   bust?: string
 }
 
 export const characters: Record<Id, CharacterPreview> = {
   family: {
     portrait: '/images/characters/family.png',
+    back: '/images/characters/family-back.png',
     bust: '/images/characters/family-bust.png',
     name: '지수 · 하린',
     role: '운전자의 가족 · 2인 동반',
@@ -22,6 +24,7 @@ export const characters: Record<Id, CharacterPreview> = {
   },
   doctor: {
     portrait: '/images/characters/doctor.png',
+    back: '/images/characters/doctor-back.png',
     bust: '/images/characters/doctor-bust.png',
     name: '서미란',
     role: '진료소 의사',
@@ -31,6 +34,7 @@ export const characters: Record<Id, CharacterPreview> = {
   },
   mechanic: {
     portrait: '/images/characters/mechanic.png',
+    back: '/images/characters/mechanic-back.png',
     bust: '/images/characters/mechanic-bust.png',
     name: '강두식',
     role: '승강기 정비공',
@@ -40,6 +44,7 @@ export const characters: Record<Id, CharacterPreview> = {
   },
   elder: {
     portrait: '/images/characters/elder.png',
+    back: '/images/characters/elder-back.png',
     bust: '/images/characters/elder-bust.png',
     name: '오만수',
     role: '전직 출입 설비 기술자',
@@ -49,6 +54,7 @@ export const characters: Record<Id, CharacterPreview> = {
   },
   mother: {
     portrait: '/images/characters/mother.png',
+    back: '/images/characters/mother-back.png',
     bust: '/images/characters/mother-bust.png',
     name: '박은정',
     role: '세탁실 직원 · 윤서의 어머니',
@@ -58,6 +64,7 @@ export const characters: Record<Id, CharacterPreview> = {
   },
   criminal: {
     portrait: '/images/characters/criminal.png',
+    back: '/images/characters/criminal-back.png',
     bust: '/images/characters/criminal-bust.png',
     name: '최무혁',
     role: '격리실 탈출자',
@@ -67,6 +74,7 @@ export const characters: Record<Id, CharacterPreview> = {
   },
   yujin: {
     portrait: '/images/characters/yujin.png',
+    back: '/images/characters/yujin-back.png',
     bust: '/images/characters/yujin-bust.png',
     name: '강유진',
     role: '정비공 강두식의 딸',

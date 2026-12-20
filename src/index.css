@@ -202,6 +202,8 @@ meter::-moz-meter-bar { background: #d9a561; }
   position: absolute; bottom: 2%; width: auto; height: 88%; pointer-events: none;
   transform: translateX(-50%); transform-origin: 50% 30%; transition: none;
 }
+.moving-passenger img { height: 100%; width: auto; }
+.moving-passenger .passenger-back { position: absolute; top: 0; left: 50%; transform: translateX(-50%); }
 .floor-camera > .moving-passenger { left: 46.3%; }
 [data-motion='farewell'] .doorway .greed-farewell-daughter { animation: appear-daughter .32s ease-out; }
 @keyframes appear-daughter { from { opacity: 0; } }

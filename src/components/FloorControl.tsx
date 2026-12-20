@@ -13,6 +13,17 @@ export function canConfirmFloor(input: string, destination: Floor | undefined, d
   return !disabled && destination !== undefined && (input === '' || Number(input) === destination)
 }
 
+function MovingPassenger({ motion }: { motion: PassengerMotion }) {
+  const farewell = motion.kind === 'farewell'
+  const character = characters[farewell ? 'mechanic' : motion.action.id]
+  return (
+    <div className={farewell ? 'moving-passenger greed-farewell-father' : 'moving-passenger'} aria-hidden="true">
+      <img className="passenger-front" src={character.portrait} alt="" />
+      {motion.showBack && <img className="passenger-back" src={character.back} alt="" />}
+    </div>
+  )
+}
+
 export function FloorControl({ state, motion, closing, input, travelFloor, onInput, hidden, onDepart, onLookAround, children }: {
   state: State
   motion?: PassengerMotion
@@ -79,13 +90,14 @@ export function FloorControl({ state, motion, closing, input, travelFloor, onInp
             {!motion && character?.portrait && <img className="door-character door-character-full" src={character.portrait} alt="" />}
             {bustPath && <img className="door-character door-character-bust" ref={bustImage} src={bustPath} alt="" decoding="async" />}
             {(farewell || (state.phase === 'falling' && state.greed)) && <>
-              <img className={`door-character greed-farewell-father${farewell ? ' moving-passenger' : ''}`} src={characters.mechanic.portrait} alt="" />
+              {farewell ? <MovingPassenger motion={motion} /> :
+                <img className="door-character greed-farewell-father" src={characters.mechanic.portrait} alt="" />}
               <img className="door-character greed-farewell-daughter" src={characters.yujin.portrait} alt="" />
             </>}
             <img className="door-left" src="/images/backgrounds/ele_front.png" alt="" width={1254} height={1254} />
             <img className="door-right" src="/images/backgrounds/ele_front.png" alt="" width={1254} height={1254} />
           </div>
-          {motion && !farewell && <img className="moving-passenger" src={characters[motion.action.id].portrait} alt="" />}
+          {motion && !farewell && <MovingPassenger motion={motion} />}
           <FloorDisplay state={state} input={input} travelFloor={travelFloor} />
           {active && <div className="floor-keypad">
             {digits.map(digit => (
