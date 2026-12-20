@@ -3,6 +3,7 @@ import { waitingPassengers } from '../game/reducer'
 import { canDepart } from '../game/load'
 import { weights } from '../game/roster'
 import { characters } from '../data/characters'
+import { FloorControl } from './FloorControl'
 
 type Props = {
   state: State
@@ -47,7 +48,7 @@ export function Boarding({ state, onToggle, onDepart }: Props) {
       <LeftPassengers state={state} />
       {!canDepart(state) && <p className="notice" role="alert">허용 하중 초과. 탑승자를 내려야 합니다.</p>}
       <div className="actions">
-        <button className="primary" onClick={onDepart} disabled={!canDepart(state)}>다음 층 출발</button>
+        <FloorControl floor={state.floor} disabled={!canDepart(state)} onDepart={onDepart} />
       </div>
     </section>
   )

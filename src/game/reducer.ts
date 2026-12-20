@@ -1,7 +1,7 @@
 import type { Action, Id, State } from '../types'
 import { resolveEnding } from './ending'
 import { canDepart } from './load'
-import { arrivals, floors } from './roster'
+import { arrivals, nextFloor } from './roster'
 
 export function createInitialState(): State {
   return {
@@ -108,7 +108,7 @@ export function gameReducer(state: State, action: Action): State {
       if (state.phase !== 'boarding' || !canDepart(state)) return state
       const left = [...state.left, ...waitingPassengers(state)]
 
-      const floor = floors[floors.indexOf(state.floor) + 1]
+      const floor = nextFloor(state.floor)
       if (floor === undefined || floor === 1) return state
 
       return {

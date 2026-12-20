@@ -14,6 +14,7 @@
 | 도감 | 알아낸 비밀과 본 엔딩 (localStorage) | Should |
 | 그림·소리 | 초상화, 경보, 모터 소리 | Could |
 | 시점 이동 | 마우스로 시점을 좌우 각각 150도까지 이동, 층 도착과 면담 중 정면 고정 | Must |
+| 조작판 | 현재 운행 경로의 다음 층을 숫자 버튼으로 입력하거나 OK로 출발, C로 입력 초기화 | Must |
 
 ## 기술 스택
 Vite, React, TypeScript, Vitest, OpenAI API (Vite 개발 서버 경유). DB와 라우터는 쓰지 않는다.
@@ -134,6 +135,7 @@ One-More-Floor/
     │   ├── GameHud.tsx
     │   ├── Cabin360.tsx
     │   ├── Portrait.tsx
+    │   ├── FloorControl.tsx
     │   └── screens.test.tsx
     ├── ai/                  (B)
     │   ├── client.ts

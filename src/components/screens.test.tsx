@@ -7,6 +7,7 @@ import { Interview } from './Interview'
 import { Boarding } from './Boarding'
 import { CableEvent } from './CableEvent'
 import { FinalChoice } from './FinalChoice'
+import { canConfirmFloor, FloorControl } from './FloorControl'
 import { Ending } from './Ending'
 import type { State } from '../types'
 
@@ -53,6 +54,18 @@ test('탑승 화면에서 대기자와 탑승자가 각각 표시된다', () => 
   expect(html).toContain('지수 · 하린 내리기')
   expect(html).toContain('서미란 태우기')
   expect(html).not.toContain('지수 · 하린 태우기')
+  expect(html).toContain('B80')
+  expect(html).toContain('OK 출발')
+})
+
+test('숫자 조작판은 다음 층만 확인하며 과적 상태에서는 출발을 막는다', () => {
+  expect(canConfirmFloor('', 90, false)).toBe(true)
+  expect(canConfirmFloor('90', 90, false)).toBe(true)
+  expect(canConfirmFloor('75', 90, false)).toBe(false)
+  expect(canConfirmFloor('90', 90, true)).toBe(false)
+  const html = renderToStaticMarkup(<FloorControl floor={100} disabled onDepart={noop} />)
+  expect(html).toContain('B90')
+  expect(html).toMatch(/aria-label="OK 출발" disabled/)
 })
 
 test('케이블 손상과 최종 선택은 실제 허용 하중 및 강제 출발을 보여 준다', () => {

@@ -1,6 +1,7 @@
 import type { Id, State } from '../types'
 import { canDepart, capacity, currentLoad } from '../game/load'
 import { LeftPassengers, PassengerList } from './Boarding'
+import { FloorControl } from './FloorControl'
 
 export function FinalChoice({ state, onToggle, onDepart }: {
   state: State
@@ -18,7 +19,7 @@ export function FinalChoice({ state, onToggle, onDepart }: {
       <PassengerList ids={state.aboard} aboard onToggle={onToggle} />
       <LeftPassengers state={state} />
       <div className="actions final-actions">
-        <button className="primary" onClick={() => onDepart()} disabled={!safe}>1층으로 출발</button>
+        <FloorControl floor={state.floor} disabled={!safe} onDepart={() => onDepart()} />
         {!safe && <button className="danger" onClick={() => onDepart(true)}>하중 초과 강제 출발</button>}
       </div>
     </section>
