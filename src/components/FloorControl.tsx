@@ -42,24 +42,39 @@ export function FloorControl({ state, hidden, onDepart, children }: {
   const valid = canConfirmFloor(input, destination, !active || !canDepart(state))
   const label = (active && destination !== undefined ? destination : state.floor)
   const floorLabel = label === 1 ? '1F' : `B${label}`
+  const backgroundFloor = state.phase === 'transit' ? state.fromFloor ?? state.floor : state.floor
+  const background = `/images/backgrounds/${backgroundFloor === 1 ? '1층' : `B${backgroundFloor}`}.png`
   const digits = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
   const digitInput = (digit: string) => setEntry(previous => ({
     floor: state.floor, value: ((previous.floor === state.floor ? previous.value : '') + digit).slice(0, 3),
   }))
 
+  if (state.phase === 'ending' && state.floor === 1) {
+    return (
+      <section className="floor-control" hidden={hidden} aria-label="지상 도착">
+        <div className="floor-control-scene">
+          <img src="/images/backgrounds/1-end.png" alt="지상에 도착한 대피소 출구" width={1672} height={941} />
+          {children}
+        </div>
+      </section>
+    )
+  }
+
   return (
     <section className="floor-control" hidden={hidden} aria-label="승강기 운전실">
       <div className="floor-control-scene" data-doors-open={open} data-focus={focus} data-bust-visible={showBust}>
         <div className="floor-camera">
+          <img className="floor-background" src={background} alt="" width={1672} height={941} />
           <img className="elevator-art" src="/images/ui/elevator-panel.png" alt="승강기 문과 숫자 조작판" width={1670} height={942} />
           <div className="doorway" aria-hidden="true">
+            <img className="door-background" src={background} alt="" width={1672} height={941} />
             {character?.portrait && <img className="door-character door-character-full" src={character.portrait} alt="" />}
             {bustPath && <img className="door-character door-character-bust" ref={bustImage} src={bustPath} alt="" decoding="async" />}
             <img className="door-left" src="/images/ui/elevator-panel.png" alt="" width={1670} height={942} />
             <img className="door-right" src="/images/ui/elevator-panel.png" alt="" width={1670} height={942} />
           </div>
           <div className="floor-control-display" aria-label={active ? '다음 정차층' : '현재 층'}>
-            <strong>{floorLabel}</strong>
+            <img src={`/images/ui/floor-displays/destination/${floorLabel}.png`} alt={floorLabel} width={140} height={124} />
           </div>
           <div className="floor-control-input" aria-live="polite" aria-label="입력한 층">
             {active ? input || destination : state.phase === 'transit' ? '이동 중' : ''}

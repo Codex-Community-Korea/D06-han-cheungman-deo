@@ -4,7 +4,7 @@ import App from './App'
 
 test('게임의 시작 화면을 표시한다', () => {
   const html = renderToStaticMarkup(<App />)
-  expect(html).toContain('/images/backgrounds/main.png')
+  expect(html).toContain('/images/backgrounds/game-start.png')
   expect(html).toContain('한 층만 더')
   expect(html).toContain('aria-label="운행 시작"')
   expect(html).toContain('aria-label="종료"')

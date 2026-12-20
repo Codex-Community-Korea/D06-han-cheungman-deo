@@ -9,7 +9,9 @@ export const weights: Record<Id, number> = {
   criminal: 70,
 }
 
-export const floors: readonly Floor[] = [100, 90, 80, 75, 65, 50, 25, 1]
+export const floors: readonly Floor[] = [100, 80, 60, 50, 40, 20, 10, 1]
+export const AMBUSH_FLOOR = 20
+export const CABLE_FLOOR = 10
 
 export function nextFloor(floor: Floor): Floor | undefined {
   return floors[floors.indexOf(floor) + 1]
@@ -17,11 +19,11 @@ export function nextFloor(floor: Floor): Floor | undefined {
 
 export const arrivals: Record<Floor, readonly Id[]> = {
   100: ['family'],
-  90: ['doctor'],
-  80: ['mechanic'],
-  75: ['mother'],
-  65: ['criminal'],
-  50: ['elder'],
-  25: [],
+  80: ['doctor'],
+  60: ['mechanic'],
+  50: ['mother'],
+  40: ['criminal'],
+  20: ['elder'],
+  10: [],
   1: [],
 }

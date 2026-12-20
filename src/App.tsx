@@ -7,6 +7,7 @@ import { Interview } from './components/Interview'
 import type { ChatClient } from './ai/client'
 import { previewChat } from './ai/fallback'
 import { eventText } from './data/events'
+import { AMBUSH_FLOOR } from './game/roster'
 import { Boarding } from './components/Boarding'
 import { CableEvent } from './components/CableEvent'
 import { FinalChoice } from './components/FinalChoice'
@@ -107,7 +108,7 @@ export default function App({ requestChat = previewChat, cameraPreview = false }
       {!cameraPreview && (
         <FloorControl state={state} hidden={looking} onDepart={() => depart()}>
           {state.phase !== 'profiles' && state.phase !== 'transit' && <div className="game-overlay">
-            {state.floor === 50 && state.ambushed && <p className="notice" role="alert">{eventText.ambush}</p>}
+            {state.floor === AMBUSH_FLOOR && state.ambushed && <p className="notice" role="alert">{eventText.ambush}</p>}
             {state.phase === 'interview' && <Interview state={state} requestChat={requestChat} onAnswer={answer} onNext={next} preview={requestChat === previewChat} />}
             {state.phase === 'boarding' && <Boarding state={state} onToggle={toggle} />}
             {state.phase === 'cable' && <CableEvent state={state} onNext={next} />}

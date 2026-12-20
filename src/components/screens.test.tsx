@@ -9,6 +9,7 @@ import { CableEvent } from './CableEvent'
 import { FinalChoice } from './FinalChoice'
 import { canConfirmFloor, FloorControl } from './FloorControl'
 import { Ending } from './Ending'
+import { floors } from '../game/roster'
 import type { State } from '../types'
 
 const noop = () => {}
@@ -19,15 +20,15 @@ test('공개 프로필과 단서가 등장 층에 따라 표시된다', () => {
   expect(html).toContain('지수 · 하린')
   expect(html).not.toContain('찢긴 진료 기록')
   expect(html).not.toContain('박은정')
-  const doctor = renderToStaticMarkup(<Profiles state={{ ...state, floor: 90, phase: 'profiles' }} />)
+  const doctor = renderToStaticMarkup(<Profiles state={{ ...state, floor: 80, phase: 'profiles' }} />)
   expect(doctor).toContain('찢긴 진료 기록')
   expect(doctor).not.toContain('지수 · 하린')
   expect(doctor).toContain('문 열림')
 })
 
 test('승강기 이동 화면은 출발 층과 도착 층, 닫힌 문 상태를 표시한다', () => {
-  const html = renderToStaticMarkup(<Transit state={{ ...state, phase: 'transit', fromFloor: 100, floor: 90 }} />)
-  expect(html).toContain('B100 → B90')
+  const html = renderToStaticMarkup(<Transit state={{ ...state, phase: 'transit', fromFloor: 100, floor: 80 }} />)
+  expect(html).toContain('B100 → B80')
   expect(html).toContain('문 닫힘')
 })
 
@@ -49,7 +50,7 @@ test('현재 층 면담 대상만 표시하고 세 질문을 사용하면 입력
 
 test('탑승 화면에서 대기자와 탑승자가 각각 표시된다', () => {
   const html = renderToStaticMarkup(
-    <Boarding state={{ ...state, floor: 90, phase: 'boarding', aboard: ['family'] }} onToggle={noop} />,
+    <Boarding state={{ ...state, floor: 80, phase: 'boarding', aboard: ['family'] }} onToggle={noop} />,
   )
   expect(html).toContain('지수 · 하린 내리기')
   expect(html).toContain('서미란 태우기')
@@ -57,13 +58,13 @@ test('탑승 화면에서 대기자와 탑승자가 각각 표시된다', () => 
 })
 
 test('숫자 조작판은 다음 층만 확인하며 과적 상태에서는 출발을 막는다', () => {
-  expect(canConfirmFloor('', 90, false)).toBe(true)
-  expect(canConfirmFloor('90', 90, false)).toBe(true)
-  expect(canConfirmFloor('75', 90, false)).toBe(false)
-  expect(canConfirmFloor('90', 90, true)).toBe(false)
+  expect(canConfirmFloor('', 80, false)).toBe(true)
+  expect(canConfirmFloor('80', 80, false)).toBe(true)
+  expect(canConfirmFloor('75', 80, false)).toBe(false)
+  expect(canConfirmFloor('80', 80, true)).toBe(false)
   const html = renderToStaticMarkup(<FloorControl state={{ ...state, phase: 'boarding', durability: 15, aboard: ['family', 'doctor'] }} onDepart={noop} />)
   expect(html).toContain('/images/ui/elevator-panel.png')
-  expect(html).toContain('B90')
+  expect(html).toContain('B80')
   expect(html).toContain('aria-label="승강기 하중과 내구도"')
   expect(html).toContain('190 / 180 kg')
   expect(html).toMatch(/aria-label="OK 출발" disabled/)
@@ -72,9 +73,20 @@ test('숫자 조작판은 다음 층만 확인하며 과적 상태에서는 출�
 test('도착 직후 원본 승강기 전체 화면을 사용하고 면담 중 출발 버튼을 숨긴다', () => {
   const html = renderToStaticMarkup(<FloorControl state={{ ...state, phase: 'profiles' }} onDepart={noop} />)
   expect(html).toContain('/images/ui/elevator-panel.png')
+  expect(html).toContain('/images/backgrounds/B100.png')
   expect(html).toContain('data-doors-open="true"')
   expect(html).toContain('data-focus="false"')
   expect(html).not.toContain('OK 출발')
+})
+
+test('모든 정차층에서 같은 이름의 배경과 층 표시 에셋을 사용한다', () => {
+  for (const floor of floors) {
+    const html = renderToStaticMarkup(<FloorControl state={{ ...state, floor, phase: 'profiles' }} onDepart={noop} />)
+    expect(html).toContain(`/images/backgrounds/${floor === 1 ? '1층' : `B${floor}`}.png`)
+    expect(html).toContain(`/images/ui/floor-displays/destination/${floor === 1 ? '1F' : `B${floor}`}.png`)
+  }
+  const ending = renderToStaticMarkup(<FloorControl state={{ ...state, floor: 1, phase: 'ending' }} onDepart={noop} />)
+  expect(ending).toContain('/images/backgrounds/1-end.png')
 })
 
 test('면담 단계에서만 캐릭터 집중 연출을 활성화한다', () => {
@@ -86,7 +98,7 @@ test('면담 단계에서만 캐릭터 집중 연출을 활성화한다', () => 
 })
 
 test('케이블 손상과 최종 선택은 실제 허용 하중 및 강제 출발을 보여 준다', () => {
-  const final: State = { ...state, phase: 'final', floor: 25, durability: 30, aboard: ['family', 'doctor', 'elder'] }
+  const final: State = { ...state, phase: 'final', floor: 10, durability: 30, aboard: ['family', 'doctor', 'elder'] }
   const cable = renderToStaticMarkup(<CableEvent state={final} onNext={noop} />)
   expect(cable).toContain('240')
   const overloaded = renderToStaticMarkup(<FinalChoice state={final} onToggle={noop} onDepart={noop} />)
@@ -101,7 +113,7 @@ test('케이블 손상과 최종 선택은 실제 허용 하중 및 강제 출�
 test('두 엔딩을 다른 결과로 보여 준다', () => {
   const safe = renderToStaticMarkup(<Ending state={{ ...state, phase: 'ending', floor: 1 }} onRestart={noop} />)
   const crash = renderToStaticMarkup(
-    <Ending state={{ ...state, phase: 'ending', floor: 25, durability: 15, aboard: ['family', 'doctor'] }} onRestart={noop} />,
+    <Ending state={{ ...state, phase: 'ending', floor: 10, durability: 15, aboard: ['family', 'doctor'] }} onRestart={noop} />,
   )
   expect(safe).toContain('무사 도착')
   expect(crash).toContain('추락')

@@ -21,31 +21,33 @@ function travel(state: State, ambushRoll = 1): State {
   return moving.phase === 'transit' ? apply(moving, { type: 'next' }) : moving
 }
 
-function reachB50(ambushRoll = 1, mechanic = true, criminal = true): State {
+function reachB20(ambushRoll = 1, mechanic = true, criminal = true): State {
   const start = gameReducer(createInitialState(), { type: 'next' })
   const b100 = board(start, 'family')
-  const b90 = board(travel(b100), 'doctor')
-  const b80 = board(travel(b90), ...(mechanic ? ['mechanic' as const] : []))
-  const b75 = board(travel(b80), 'mother')
-  const b65 = board(travel(b75), ...(criminal ? ['criminal' as const] : []))
-  return travel(b65, ambushRoll)
+  const b80 = board(travel(b100), 'doctor')
+  const b60 = board(travel(b80), ...(mechanic ? ['mechanic' as const] : []))
+  const b50 = board(travel(b60), 'mother')
+  const b40 = board(travel(b50), ...(criminal ? ['criminal' as const] : []))
+  return travel(b40, ambushRoll)
 }
 
 function reachFinal(ambushRoll = 1, mechanic = true): State {
-  let b50 = board(reachB50(ambushRoll, mechanic), 'elder')
-  if (b50.ambushed && mechanic) b50 = apply(b50, { type: 'toggle', id: 'mother' })
-  return apply(travel(b50), { type: 'next' })
+  let b20 = board(reachB20(ambushRoll, mechanic), 'elder')
+  if (b20.ambushed && mechanic) b20 = apply(b20, { type: 'toggle', id: 'mother' })
+  return apply(travel(b20), { type: 'next' })
 }
 
 describe('게임 진행', () => {
   test('첫 층에서 출발하여 무사 도착하고 초기화한다', () => {
     let state = reachFinal()
-    expect(state).toMatchObject({ phase: 'final', floor: 25, durability: 70 })
+    expect(state).toMatchObject({ phase: 'final', floor: 10, durability: 70 })
     expect(currentLoad(state)).toBe(480)
     expect(depart(state)).toBe(state)
     state = apply(state, { type: 'toggle', id: 'doctor' })
     expect(currentLoad(state)).toBe(400)
     state = travel(state)
+    expect(state).toMatchObject({ phase: 'profiles', floor: 1 })
+    state = apply(state, { type: 'next' })
     expect(state).toMatchObject({ phase: 'ending', floor: 1 })
     expect(resolveEnding(state)).toBe('safe')
     expect(apply(state, { type: 'restart' })).toEqual(createInitialState())
@@ -54,29 +56,29 @@ describe('게임 진행', () => {
   test('최종 층 하중 초과 강제 출발 시 추락한다', () => {
     const final = reachFinal()
     const ending = depart(final, 1, true)
-    expect(ending).toMatchObject({ phase: 'ending', floor: 25 })
+    expect(ending).toMatchObject({ phase: 'ending', floor: 10 })
     expect(resolveEnding(ending)).toBe('crash')
     expect(apply(ending, { type: 'toggle', id: 'doctor' })).toBe(ending)
   })
 
-  test('B50 습격 발생 시 하중 초과 출발을 차단한다', () => {
-    const b50 = board(reachB50(0), 'elder')
-    expect(b50).toMatchObject({ phase: 'boarding', floor: 50, ambushed: true, durability: 85 })
-    expect(capacity(b50)).toBe(460)
-    expect(depart(b50, 0, true)).toBe(b50)
+  test('B20 습격 발생 시 하중 초과 출발을 차단한다', () => {
+    const b20 = board(reachB20(0), 'elder')
+    expect(b20).toMatchObject({ phase: 'boarding', floor: 20, ambushed: true, durability: 85 })
+    expect(capacity(b20)).toBe(460)
+    expect(depart(b20, 0, true)).toBe(b20)
     const final = reachFinal(0)
     expect(capacity(final)).toBe(340)
     expect(currentLoad(final)).toBe(420)
-    const safe = travel(apply(final, { type: 'toggle', id: 'doctor' }))
+    const safe = apply(travel(apply(final, { type: 'toggle', id: 'doctor' })), { type: 'next' })
     expect(currentLoad(safe)).toBe(340)
     expect(resolveEnding(safe)).toBe('safe')
     expect(safe.floor).toBe(1)
   })
 
   test('무혁이 타지 않았거나 확률값이 0.5 이상이면 습격 없음', () => {
-    expect(reachB50(0, true, false).ambushed).toBe(false)
-    expect(reachB50(0.5).ambushed).toBe(false)
-    expect(reachB50(0.49).ambushed).toBe(true)
+    expect(reachB20(0, true, false).ambushed).toBe(false)
+    expect(reachB20(0.5).ambushed).toBe(false)
+    expect(reachB20(0.49).ambushed).toBe(true)
   })
 
   test.each([
@@ -98,18 +100,18 @@ describe('게임 진행', () => {
     expect(b100.aboard).toEqual(['family'])
     const removed = apply(b100, { type: 'toggle', id: 'family' })
     expect(apply(removed, { type: 'toggle', id: 'family' })).toBe(removed)
-    const b90 = travel(removed)
-    expect(b90.left).toEqual(['family'])
-    expect(waitingPassengers(b90)).toEqual(['doctor'])
-    const boarding = board(b90, 'family')
+    const b80 = travel(removed)
+    expect(b80.left).toEqual(['family'])
+    expect(waitingPassengers(b80)).toEqual(['doctor'])
+    const boarding = board(b80, 'family')
     expect(boarding.aboard).toEqual([])
   })
 
   test('여섯 정차 층에서 한 팀씩 등장하고 면담할 수 있다', () => {
     let state = apply(createInitialState(), { type: 'next' })
     const route = [
-      [100, 'family'], [90, 'doctor'], [80, 'mechanic'],
-      [75, 'mother'], [65, 'criminal'], [50, 'elder'],
+      [100, 'family'], [80, 'doctor'], [60, 'mechanic'],
+      [50, 'mother'], [40, 'criminal'], [20, 'elder'],
     ] as const
     for (const [floor, id] of route) {
       expect(state.floor).toBe(floor)
@@ -123,17 +125,17 @@ describe('게임 진행', () => {
       expect(apply(moving, { type: 'toggle', id })).toBe(moving)
       state = apply(moving, { type: 'next' })
     }
-    expect(state).toMatchObject({ floor: 25, phase: 'cable' })
+    expect(state).toMatchObject({ floor: 10, phase: 'cable' })
   })
 
   test('출발 중 면담할 수 없으며 도착 후 문 열림에서 자동 면담으로 진행한다', () => {
     const start = apply(createInitialState(), { type: 'next' })
     const moving = depart(board(start, 'family'))
-    expect(moving).toMatchObject({ phase: 'transit', fromFloor: 100, floor: 90 })
+    expect(moving).toMatchObject({ phase: 'transit', fromFloor: 100, floor: 80 })
     const question: Action = { type: 'asked', characterId: 'doctor', question: '질문', reply: '답', revealed: false }
     expect(apply(moving, question)).toBe(moving)
     const arrival = apply(moving, { type: 'next' })
-    expect(arrival).toMatchObject({ phase: 'profiles', fromFloor: null, floor: 90 })
+    expect(arrival).toMatchObject({ phase: 'profiles', fromFloor: null, floor: 80 })
     expect(apply(arrival, question)).toBe(arrival)
     const interview = apply(arrival, { type: 'next' })
     expect(interview.phase).toBe('interview')

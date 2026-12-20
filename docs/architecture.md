@@ -28,7 +28,7 @@ Vite, React, TypeScript, Vitest, OpenAI API (Vite 개발 서버 경유). DB와 �
 | Profiles | 정면에서 문 열림 후 자동 면담 | Interview |
 | Interview | 현재 층 인물에게 최대 3번 질문 (건너뛰기 가능) | Boarding |
 | Boarding | 인물 태우기·내리기 | Transit |
-| CableEvent | B25에서 줄어든 한도 확인 | FinalChoice |
+| CableEvent | B10에서 줄어든 한도 확인 | FinalChoice |
 | FinalChoice | 한도 안으로 내리고 출발, 또는 하중 초과 강제 출발 | Ending |
 | Ending | 무사 도착 또는 추락, 다시 하기 | Title |
 
@@ -43,7 +43,7 @@ Vite, React, TypeScript, Vitest, OpenAI API (Vite 개발 서버 경유). DB와 �
 | 범죄자 | 70 |
 
 - **허용 하중(kg) = 120 + 4 × 내구도.** 내구도는 100에서 시작한다.
-- 무혁 사건(B50): 내구도 -15. 케이블 손상(B25): -70. 정비공이 타 있으면 +40.
+- 무혁 사건(B20): 내구도 -15. 케이블 손상(B10): -70. 정비공이 타 있으면 +40.
 
 | 상황 | 내구도 (사건 없음 / 있음) | 허용 하중 |
 |---|---|---|
@@ -53,18 +53,18 @@ Vite, React, TypeScript, Vitest, OpenAI API (Vite 개발 서버 경유). DB와 �
 
 - 정비공을 내리면 +40도 사라진다.
 - 여섯 팀은 480kg이라 손상 후에는 반드시 누군가 남는다.
-- 일반 층에서는 하중이 한도 이하일 때만 출발할 수 있다. B25 최종 선택에서 하중 초과 상태로 강제 출발하면 추락한다.
+- 일반 층에서는 하중이 한도 이하일 때만 출발할 수 있다. B10 최종 선택에서 하중 초과 상태로 강제 출발하면 추락한다.
 
 ## 층별 탑승
 | 층 | 일 | 새 대기자 | 모두 태웠을 때 누적 |
 |---|---|---|---|
 | B100 | 시작 | 가족 | 110kg |
-| B90 | 정차 | 의사 | 190kg |
-| B80 | 정차 | 정비공 | 295kg |
-| B75 | 정차 | 윤서 어머니 | 355kg |
-| B65 | 정차 | 범죄자 | 425kg |
-| B50 | 정차. 범죄자가 타 있으면 50%로 무혁 사건 | 노인 | 480kg |
-| B25 | 케이블 손상, 최종 선택 | 없음 | |
+| B80 | 정차 | 의사 | 190kg |
+| B60 | 정차 | 정비공 | 295kg |
+| B50 | 정차 | 윤서 어머니 | 355kg |
+| B40 | 정차 | 범죄자 | 425kg |
+| B20 | 정차. 범죄자가 타 있으면 50%로 무혁 사건 | 노인 | 480kg |
+| B10 | 케이블 손상, 최종 선택 | 없음 | |
 | 1F | 도착, 엔딩 | | |
 
 - 가족은 B100에만 있고, 어느 층에서든 내릴 수 있다. 한 번 내린 인물은 다시 타지 못한다.
@@ -74,7 +74,7 @@ Vite, React, TypeScript, Vitest, OpenAI API (Vite 개발 서버 경유). DB와 �
 ## 상태
     Phase = 'title' | 'transit' | 'profiles' | 'interview' | 'boarding' | 'cable' | 'final' | 'ending'
     Id    = 'family' | 'doctor' | 'mechanic' | 'elder' | 'mother' | 'criminal'
-    State = { phase, floor: 100 | 90 | 80 | 75 | 65 | 50 | 25 | 1, fromFloor: Floor | null, durability, ambushed: boolean, left: Id[], aboard: Id[], chats: Record<Id, Message[]>, found: Id[] }
+    State = { phase, floor: 100 | 80 | 60 | 50 | 40 | 20 | 10 | 1, fromFloor: Floor | null, durability, ambushed: boolean, left: Id[], aboard: Id[], chats: Record<Id, Message[]>, found: Id[] }
     Action = next | toggle(id) | asked(characterId, question, reply, revealed) | depart(ambushRoll, force) | restart
 
 남은 질문 수 = 3 - 해당 대화의 사용자 메시지 수
@@ -192,7 +192,7 @@ A는 "게임이 돌아가게", B는 "인물이 말하게" 맡는다.
 | 1~2.5 | reducer, 하중 계산, 테스트 | 대화 API, 4명 프롬프트 (가족·의사·정비공·노인) |
 | 2.5~4 | 화면 연결 (Title~Boarding) | `Interview`에 연결할 `client.ts`, 기본 대사 |
 | 4~5 (함께) | 합치기, B100부터 1F까지 한 판 통과 | 같음 |
-| 5~6 | B50 사건, Ending, 도감 | 은정·무혁 추가, 후일담 |
+| 5~6 | B20 사건, Ending, 도감 | 은정·무혁 추가, 후일담 |
 | 6~7 (함께) | 버그 수정, 시연 연습 | 같음 |
 
 5시간에 한 판이 안 돌면 은정·무혁과 도감을 뺀다.

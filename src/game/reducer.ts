@@ -1,7 +1,7 @@
 import type { Action, Id, State } from '../types'
 import { resolveEnding } from './ending'
 import { canDepart } from './load'
-import { arrivals, nextFloor } from './roster'
+import { AMBUSH_FLOOR, arrivals, CABLE_FLOOR, nextFloor } from './roster'
 
 export function createInitialState(): State {
   return {
@@ -33,8 +33,8 @@ export function gameReducer(state: State, action: Action): State {
         case 'title':
           return { ...state, phase: 'profiles' }
         case 'transit':
-          if (state.floor === 1) return { ...state, phase: 'ending', fromFloor: null }
-          if (state.floor === 25) {
+          if (state.floor === 1) return { ...state, phase: 'profiles', fromFloor: null }
+          if (state.floor === CABLE_FLOOR) {
             return {
               ...state, phase: 'cable', fromFloor: null,
               durability: state.durability - 70 + (state.aboard.includes('mechanic') ? 40 : 0),
@@ -42,10 +42,10 @@ export function gameReducer(state: State, action: Action): State {
           }
           return {
             ...state, phase: 'profiles', fromFloor: null,
-            durability: state.durability - (state.floor === 50 && state.ambushed ? 15 : 0),
+            durability: state.durability - (state.floor === AMBUSH_FLOOR && state.ambushed ? 15 : 0),
           }
         case 'profiles':
-          return { ...state, phase: 'interview' }
+          return { ...state, phase: state.floor === 1 ? 'ending' : 'interview' }
         case 'interview':
           return { ...state, phase: 'boarding' }
         case 'cable':
@@ -113,7 +113,7 @@ export function gameReducer(state: State, action: Action): State {
 
       return {
         ...state, phase: 'transit', floor, fromFloor: state.floor, left,
-        ambushed: floor === 50
+        ambushed: floor === AMBUSH_FLOOR
           ? state.aboard.includes('criminal') && action.ambushRoll < 0.5
           : state.ambushed,
       }
