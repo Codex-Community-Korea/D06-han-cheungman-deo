@@ -5,6 +5,6 @@ import './index.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <App cameraPreview={new URLSearchParams(window.location.search).get('preview') === 'camera'} />
   </StrictMode>,
 )

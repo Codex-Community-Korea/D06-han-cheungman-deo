@@ -38,12 +38,48 @@ h3 { font-size: 1rem; }
 p { line-height: 1.7; }
 
 .game-shell { position: relative; isolation: isolate; display: grid; place-items: center; min-height: 100dvh; padding: clamp(1rem, 4vw, 3.5rem); }
-.cabin-background {
-  position: absolute;
+.game-shell:has(.camera-controls) { padding-top: max(4.5rem, 4vw); }
+.game-shell[data-phase='camera-preview'] { padding: 0; }
+.camera-controls { position: absolute; top: 1rem; right: max(1rem, calc((100% - 1080px) / 2)); z-index: 2; display: grid; gap: .5rem; justify-items: end; }
+.terminal[hidden] { display: none; }
+.cabin-360 {
+  --cabin-perspective: 44vw;
+  --cube-size: 100vmax;
+  position: fixed;
   inset: 0;
+  overflow: hidden;
+  perspective: var(--cabin-perspective);
+  background: #111;
   z-index: -1;
-  background: var(--cabin-image, radial-gradient(ellipse at 50% 40%, #36291b 0%, #17130f 48%, #090806 90%)) center / cover no-repeat;
+  pointer-events: none;
 }
+.cabin-cube {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+  transform: translateZ(var(--cabin-perspective)) rotateX(0deg) rotateY(0deg);
+  will-change: transform;
+}
+.cube-face {
+  position: absolute;
+  width: var(--cube-size);
+  height: var(--cube-size);
+  left: calc(var(--cube-size) / -2);
+  top: calc(var(--cube-size) / -2);
+  background: repeating-linear-gradient(90deg, #392d23 0 6px, #211c17 6px 24%, #46362a 24% 25%);
+  backface-visibility: hidden;
+}
+.cube-face span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: #ceb18a; font-size: clamp(2rem, 5vw, 4rem); white-space: nowrap; }
+.cube-front { transform: translateZ(calc(var(--cube-size) / -2)); background: url('/images/backgrounds/camera-preview.png') center / cover no-repeat; }
+.cube-right { transform: rotateY(-90deg) translateZ(calc(var(--cube-size) / -2)); }
+.cube-back { transform: rotateY(180deg) translateZ(calc(var(--cube-size) / -2)); }
+.cube-left { transform: rotateY(90deg) translateZ(calc(var(--cube-size) / -2)); }
+.cube-ceiling { transform: rotateX(-90deg) translateZ(calc(var(--cube-size) / -2)); background: repeating-linear-gradient(0deg, #2c261f 0 22%, #4b3d2e 22% 25%); }
+.cube-floor { transform: rotateX(90deg) translateZ(calc(var(--cube-size) / -2)); background: repeating-linear-gradient(45deg, #2b2926 0 5px, #393531 5px 10px); }
 .terminal {
   position: relative;
   width: min(100%, 1080px);
