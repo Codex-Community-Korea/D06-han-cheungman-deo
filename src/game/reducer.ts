@@ -135,7 +135,7 @@ export function gameReducer(state: State, action: Action): State {
         if (ending === 'crash' && !action.force) return state
         return ending === 'safe'
           ? { ...departure, phase: 'transit', floor: 1, fromFloor: state.floor, disembarked: [] }
-          : { ...departure, phase: 'ending', disembarked: [] }
+          : { ...departure, phase: 'falling', disembarked: [] }
       }
 
       if (state.phase !== 'boarding' && state.phase !== 'intro') return state

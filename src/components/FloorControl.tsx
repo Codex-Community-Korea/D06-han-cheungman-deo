@@ -78,7 +78,7 @@ export function FloorControl({ state, motion, closing, input, travelFloor, onInp
             {moving && <div className="travel-shaft" aria-hidden="true" />}
             {!motion && character?.portrait && <img className="door-character door-character-full" src={character.portrait} alt="" />}
             {bustPath && <img className="door-character door-character-bust" ref={bustImage} src={bustPath} alt="" decoding="async" />}
-            {(farewell || state.phase === 'falling') && <>
+            {(farewell || (state.phase === 'falling' && state.greed)) && <>
               <img className={`door-character greed-farewell-father${farewell ? ' moving-passenger' : ''}`} src={characters.mechanic.portrait} alt="" />
               <img className="door-character greed-farewell-daughter" src={characters.yujin.portrait} alt="" />
             </>}

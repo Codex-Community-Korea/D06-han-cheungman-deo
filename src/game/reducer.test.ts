@@ -61,7 +61,10 @@ describe('게임 진행', () => {
 
   test('최종 층 하중 초과 강제 출발 시 추락한다', () => {
     const final = reachFinal()
-    const ending = depart(final, 1, true)
+    const falling = depart(final, 1, true)
+    expect(falling).toMatchObject({ phase: 'falling', floor: 10, greed: false })
+    expect(depart(falling)).toBe(falling)
+    const ending = apply(falling, { type: 'next' })
     expect(ending).toMatchObject({ phase: 'ending', floor: 10 })
     expect(resolveEnding(ending)).toBe('crash')
     expect(apply(ending, { type: 'toggle', id: 'doctor' })).toBe(ending)
