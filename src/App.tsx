@@ -21,6 +21,8 @@ export default function App({ requestChat = previewChat, cameraPreview = false }
   cameraPreview?: boolean
 } = {}) {
   const [state, dispatch] = useReducer(gameReducer, undefined, createInitialState)
+  const [entry, setEntry] = useState({ floor: state.floor, value: '' })
+  const input = entry.floor === state.floor ? entry.value : ''
   const [looking, setLooking] = useState(false)
   const [exited, setExited] = useState(false)
   const cube = useRef<HTMLDivElement>(null)
@@ -97,10 +99,10 @@ export default function App({ requestChat = previewChat, cameraPreview = false }
   return (
     <main className="game-shell" data-phase={cameraPreview ? 'camera-preview' : state.phase} data-looking={looking || cameraPreview}
       onPointerMove={handlePointerMove}>
-      {(looking || cameraPreview) && <Cabin360 cubeRef={cube}
+      {(looking || cameraPreview) && <Cabin360 cubeRef={cube} state={state} input={input}
         onReturn={cameraPreview ? undefined : () => { resetView(); setLooking(false) }} />}
       {!cameraPreview && (
-        <FloorControl state={state} hidden={looking} onDepart={() => depart()}
+        <FloorControl state={state} input={input} onInput={value => setEntry({ floor: state.floor, value })} hidden={looking} onDepart={() => depart()}
           onLookAround={canLook ? () => { resetView(); setLooking(true) } : undefined}>
           {state.phase !== 'profiles' && state.phase !== 'transit' && <div className="game-overlay">
             {state.floor === AMBUSH_FLOOR && state.ambushed && <p className="notice" role="alert">{eventText.ambush}</p>}
@@ -113,7 +115,7 @@ export default function App({ requestChat = previewChat, cameraPreview = false }
             {state.phase === 'boarding' && <Boarding state={state} onToggle={toggle} />}
             {state.phase === 'cable' && <CableEvent state={state} onNext={next} />}
             {state.phase === 'final' && <FinalChoice state={state} onToggle={toggle} onDepart={depart} />}
-            {state.phase === 'ending' && <Ending state={state} onRestart={() => dispatch({ type: 'restart' })} />}
+            {state.phase === 'ending' && <Ending state={state} onRestart={() => { setEntry({ floor: 100, value: '' }); dispatch({ type: 'restart' }) }} />}
           </div>}
         </FloorControl>
       )}

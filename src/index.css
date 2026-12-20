@@ -178,7 +178,8 @@ meter::-moz-meter-bar { background: #d9a561; }
 @keyframes actual-door-right { from { transform: translateX(0); } to { transform: translateX(23%); } }
 .floor-control-display { position: absolute; inset: 17.9% 19.8% 69% 71.7%; display: flex; flex-direction: column; justify-content: center; align-items: center; color: #eee; font: 700 2.7cqw ui-monospace, monospace; }
 .floor-control-display img { width: 100%; height: 100%; object-fit: contain; }
-.floor-control-input { position: absolute; inset: 33.75% 19.5% 63.3% 71.35%; display: grid; place-items: center; color: #eee; font: 700 1.4cqw ui-monospace, monospace; }
+.floor-control-display strong { font-family: 'OneMF HUD', ui-monospace, monospace; color: #eda52a; }
+.cube-front .floor-control-display { inset: 26.6% 15.2% 64.2% 75.2%; font-size: 2.7vw; backface-visibility: hidden; }
 .floor-keypad { position: absolute; left: 71.05%; top: 38.2%; width: 9.9%; height: 22%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 3%; }
 .floor-keypad button { min-width: 0; min-height: 0; padding: 0; border: 1px solid transparent; background: transparent; border-radius: 4px; }
 .floor-keypad button:hover:not(:disabled), .floor-keypad button:focus-visible { border-color: #eee; background: #fff2; }

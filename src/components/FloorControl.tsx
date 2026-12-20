@@ -6,22 +6,23 @@ import { canDepart } from '../game/load'
 import { waitingPassengers } from '../game/reducer'
 import { characters } from '../data/characters'
 import { GameHud } from './GameHud'
+import { canEnterFloor, FloorDisplay } from './FloorDisplay'
 
 export function canConfirmFloor(input: string, destination: Floor | undefined, disabled: boolean): boolean {
   return !disabled && destination !== undefined && (input === '' || Number(input) === destination)
 }
 
-export function FloorControl({ state, hidden, onDepart, onLookAround, children }: {
+export function FloorControl({ state, input, onInput, hidden, onDepart, onLookAround, children }: {
   state: State
+  input: string
+  onInput: (value: string) => void
   hidden?: boolean
   onDepart: () => void
   onLookAround?: () => void
   children?: ReactNode
 }) {
-  const [entry, setEntry] = useState({ floor: state.floor, value: '' })
-  const input = entry.floor === state.floor ? entry.value : ''
   const destination = nextFloor(state.floor)
-  const active = state.phase === 'intro' || state.phase === 'boarding' || state.phase === 'final'
+  const active = canEnterFloor(state)
   const open = state.phase === 'profiles' || state.phase === 'interview' || state.phase === 'boarding'
   const focus = state.phase === 'interview'
   const activeCharacter = open ? waitingPassengers(state)[0] : undefined
@@ -42,14 +43,10 @@ export function FloorControl({ state, hidden, onDepart, onLookAround, children }
   }, [bustPath])
   const preparingFinal = state.phase === 'boarding' && state.floor === 10
   const valid = canConfirmFloor(input, destination, !active || (!preparingFinal && !canDepart(state)))
-  const label = (active && state.phase !== 'intro' && destination !== undefined ? destination : state.floor)
-  const floorLabel = label === 1 ? '1F' : `B${label}`
   const backgroundFloor = state.phase === 'transit' || state.phase === 'cable' ? state.fromFloor ?? state.floor : state.floor
   const background = `/images/backgrounds/${backgroundFloor === 1 ? '1층' : `B${backgroundFloor}`}.png`
   const digits = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
-  const digitInput = (digit: string) => setEntry(previous => ({
-    floor: state.floor, value: ((previous.floor === state.floor ? previous.value : '') + digit).slice(0, 3),
-  }))
+  const digitInput = (digit: string) => onInput((input + digit).slice(0, 3))
 
   if (state.phase === 'ending' && state.floor === 1) {
     return (
@@ -75,17 +72,12 @@ export function FloorControl({ state, hidden, onDepart, onLookAround, children }
             <img className="door-left" src="/images/ui/elevator-panel.png" alt="" width={1670} height={942} />
             <img className="door-right" src="/images/ui/elevator-panel.png" alt="" width={1670} height={942} />
           </div>
-          <div className="floor-control-display" aria-label={active && state.phase !== 'intro' ? '다음 정차층' : '현재 층'}>
-            <img src={`/images/ui/floor-displays/destination/${floorLabel}.png`} alt={floorLabel} width={140} height={124} />
-          </div>
-          <div className="floor-control-input" aria-live="polite" aria-label="입력한 층">
-            {active ? input || destination : state.phase === 'transit' ? '이동 중' : ''}
-          </div>
+          <FloorDisplay state={state} input={input} />
           {active && <div className="floor-keypad">
             {digits.map(digit => (
               <button key={digit} type="button" aria-label={digit} onClick={() => digitInput(digit)} />
             ))}
-            <button type="button" aria-label="층 입력 지우기" onClick={() => setEntry({ floor: state.floor, value: '' })} />
+            <button type="button" aria-label="층 입력 지우기" onClick={() => onInput('')} />
             <button type="button" aria-label="0" onClick={() => digitInput('0')} />
             <button className="floor-confirm" type="button" aria-label={preparingFinal ? 'OK 최종 선택' : 'OK 출발'} disabled={!valid} onClick={onDepart} />
           </div>}
