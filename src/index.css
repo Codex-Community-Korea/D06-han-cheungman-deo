@@ -40,7 +40,8 @@ p { line-height: 1.7; }
 .game-shell { position: relative; isolation: isolate; display: grid; place-items: center; min-height: 100dvh; background: #080808; color: #eee; --ink: #eee; --muted: #aaa; --line: #555; --panel: #252525; --danger: #ffb5b5; }
 .game-shell .cabin-360 { --cabin-front-image: url('/images/backgrounds/ele_front.png'); }
 .game-shell[data-looking='true'] { background: transparent; }
-.camera-controls { position: absolute; top: 1rem; right: max(1rem, calc((100% - 1080px) / 2)); z-index: 2; display: grid; gap: .5rem; justify-items: end; }
+.camera-controls { position: fixed; left: calc(50% + min(26vw, 46.1dvh)); top: calc(50% + min(14.66vw, 26dvh)); transform: translateX(-50%); z-index: 2; display: grid; justify-items: center; }
+.camera-controls button { white-space: nowrap; }
 .terminal[hidden] { display: none; }
 .cabin-360 {
   --cabin-perspective: 44vw;

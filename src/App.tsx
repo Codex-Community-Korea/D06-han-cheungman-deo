@@ -82,6 +82,12 @@ export default function App({ requestChat = previewChat, cameraPreview = false }
 
   function handlePointerMove(event: PointerEvent<HTMLElement>) {
     if (!canLook || (!looking && !cameraPreview) || event.pointerType !== 'mouse') return
+    if (event.target instanceof Element && event.target.closest('.camera-controls')) {
+      if (frame.current !== null) cancelAnimationFrame(frame.current)
+      frame.current = null
+      targetView.current = currentView.current
+      return
+    }
     targetView.current = cameraViewAt(event.clientX, event.clientY, window.innerWidth, window.innerHeight)
     if (frame.current === null) frame.current = requestAnimationFrame(animateView)
   }
