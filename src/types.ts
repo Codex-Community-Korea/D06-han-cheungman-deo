@@ -1,4 +1,4 @@
-export type Phase = 'title' | 'intro' | 'transit' | 'profiles' | 'interview' | 'boarding' | 'cable' | 'final' | 'ending'
+export type Phase = 'title' | 'intro' | 'transit' | 'profiles' | 'interview' | 'boarding' | 'cable' | 'final' | 'falling' | 'ending'
 export type Floor = 100 | 80 | 60 | 50 | 40 | 20 | 10 | 1
 export type Id = 'family' | 'doctor' | 'mechanic' | 'elder' | 'mother' | 'criminal' | 'yujin'
 
@@ -16,6 +16,7 @@ export type State = {
   durability: number
   cableDamaged: boolean
   ambushed: boolean
+  greed: boolean
   left: Id[]
   disembarked: Id[]
   interviewIndex: number

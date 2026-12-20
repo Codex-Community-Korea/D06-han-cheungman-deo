@@ -12,3 +12,8 @@ export function capacity(state: State): number {
 export function canDepart(state: State): boolean {
   return currentLoad(state) <= capacity(state)
 }
+
+export function mechanicWillFollow(state: State): boolean {
+  return state.aboard.includes('mechanic') && !state.aboard.includes('yujin') &&
+    (state.floor === 20 || (state.floor === 10 && (state.disembarked.includes('yujin') || state.left.includes('yujin'))))
+}

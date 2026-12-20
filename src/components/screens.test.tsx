@@ -200,11 +200,37 @@ test('케이블 손상과 최종 선택은 실제 허용 하중 및 강제 출�
   expect(safe).not.toContain('하중 초과 강제 출발')
 })
 
-test('두 엔딩을 다른 결과로 보여 준다', () => {
+test('세 엔딩을 다른 결과로 보여 주고 만수의 동행에 따라 출구 안내가 바뀐다', () => {
   const safe = renderToStaticMarkup(<Ending state={{ ...state, phase: 'ending', floor: 1 }} onRestart={noop} />)
   const crash = renderToStaticMarkup(
     <Ending state={{ ...state, phase: 'ending', floor: 10, durability: 15, aboard: ['family', 'doctor'] }} onRestart={noop} />,
   )
   expect(safe).toContain('무사 도착')
+  expect(safe).toContain('도면 없이 출구')
+  const guided = renderToStaticMarkup(<Ending state={{ ...state, phase: 'ending', floor: 1, aboard: ['elder'] }} onRestart={noop} />)
+  expect(guided).toContain('도면을 펼쳐 일행을 비상 통로로 안내했다')
+  expect(guided).not.toContain('도면 없이 출구')
   expect(crash).toContain('추락')
+  const greed = renderToStaticMarkup(<Ending state={{ ...state, phase: 'ending', floor: 20, greed: true }} onRestart={noop} />)
+  expect(greed).toContain('욕심')
+  expect(greed).toContain('아빠, 방금 올라간 거 맞지?')
+})
+
+test('동반 하차 예정이면 두식의 대사가 먼저 보이며 과적 상태에서도 일반 출발을 확정할 수 있다', () => {
+  const b20: State = {
+    ...state, floor: 20, phase: 'boarding', durability: 70, cableDamaged: true,
+    aboard: ['family', 'doctor', 'mechanic', 'elder', 'criminal'],
+  }
+  const html = renderToStaticMarkup(<FloorControl input="" onInput={noop} state={b20} onDepart={noop}><Boarding state={b20} onToggle={noop} /></FloorControl>)
+  expect(html).toContain('유진이 남으면 나도 남겠소')
+  expect(html).not.toMatch(/aria-label="OK 출발" disabled/)
+  const final: State = { ...b20, floor: 10, phase: 'final', left: ['yujin'] }
+  const finalHtml = renderToStaticMarkup(<FinalChoice state={final} onToggle={noop} onDepart={noop} />)
+  expect(finalHtml).toContain('유진이 남으면 나도 남겠소')
+  expect(finalHtml).not.toContain('하중 초과 강제 출발')
+  const falling = renderToStaticMarkup(<FloorControl input="" onInput={noop} state={{ ...b20, phase: 'falling', greed: true }} onDepart={noop} />)
+  expect(falling).toContain('greed-farewell-father')
+  expect(falling).toContain('greed-farewell-daughter')
+  expect(falling).toContain('ele_shaft.png')
+  expect(falling).not.toContain('OK 출발')
 })

@@ -10,7 +10,7 @@ type Sound = keyof typeof sounds
 
 export function soundForPhase(phase: Phase): Sound | undefined {
   if (phase === 'profiles') return 'arrival'
-  if (phase === 'cable') return 'cable'
+  if (phase === 'cable' || phase === 'falling') return 'cable'
 }
 
 export function musicForPhase(phase: Phase) {
