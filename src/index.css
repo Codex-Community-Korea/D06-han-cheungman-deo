@@ -38,7 +38,7 @@ h3 { font-size: 1rem; }
 p { line-height: 1.7; }
 
 .game-shell { position: relative; isolation: isolate; display: grid; place-items: center; min-height: 100dvh; background: #080808; color: #eee; --ink: #eee; --muted: #aaa; --line: #555; --panel: #252525; --danger: #ffb5b5; }
-.game-shell .cabin-360 { --cabin-front-image: url('/images/backgrounds/ele_front.png'); }
+.game-shell .cabin-360 { --cabin-front-image: url('/images/backgrounds/ele_front_수정.png'); }
 .game-shell[data-looking='true'] { background: transparent; }
 .camera-controls {
   position: absolute; transform: translateX(-50%); width: 12%; pointer-events: auto;
@@ -85,13 +85,12 @@ p { line-height: 1.7; }
   background: repeating-linear-gradient(90deg, #392d23 0 6px, #211c17 6px 24%, #46362a 24% 25%);
   backface-visibility: hidden;
 }
-.cube-face span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: #ceb18a; font-size: clamp(2rem, 5vw, 4rem); white-space: nowrap; }
 .cube-front { transform: translateZ(calc(var(--cube-size) / -2)); background: var(--cabin-front-image) center / 100% 100% no-repeat; background-color: #111; }
 .cube-right { transform: rotateY(-90deg) translateZ(calc(var(--cube-size) / -2)); background: url('/images/backgrounds/ele_right.png') center / 100% 100% no-repeat; }
 .cube-back { transform: rotateY(180deg) translateZ(calc(var(--cube-size) / -2)); background: url('/images/backgrounds/ele_back.png') center / 100% 100% no-repeat; }
 .cube-left { transform: rotateY(90deg) translateZ(calc(var(--cube-size) / -2)); background: url('/images/backgrounds/ele_left.png') center / 100% 100% no-repeat; }
-.cube-ceiling { transform: rotateX(-90deg) translateZ(calc(var(--cube-size) / -2)); background: repeating-linear-gradient(0deg, #2c261f 0 22%, #4b3d2e 22% 25%); }
-.cube-floor { transform: rotateX(90deg) translateZ(calc(var(--cube-size) / -2)); background: repeating-linear-gradient(45deg, #2b2926 0 5px, #393531 5px 10px); }
+.cube-ceiling { transform: rotateX(-90deg) translateZ(calc(var(--cube-size) / -2)); background: url('/images/backgrounds/ele-up.png') center / 100% 100% no-repeat; }
+.cube-floor { transform: rotateX(90deg) translateZ(calc(var(--cube-size) / -2)); background: url('/images/backgrounds/ele-down.png') center / 100% 100% no-repeat; }
 .terminal {
   position: relative;
   width: min(100%, 1080px);

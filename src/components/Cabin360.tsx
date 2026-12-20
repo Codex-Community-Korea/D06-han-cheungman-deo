@@ -14,8 +14,8 @@ export function Cabin360({ cubeRef, onReturn }: {
         <div className="cube-face cube-right" />
         <div className="cube-face cube-back" />
         <div className="cube-face cube-left" />
-        <div className="cube-face cube-ceiling"><span>천장</span></div>
-        <div className="cube-face cube-floor"><span>바닥</span></div>
+        <div className="cube-face cube-ceiling" />
+        <div className="cube-face cube-floor" />
       </div>
     </div>
   )
