@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react'
 import type { PointerEvent } from 'react'
 import type { ChatResponse, Id } from './types'
 import { createInitialState, gameReducer, interviewTarget } from './game/reducer'
@@ -17,6 +17,8 @@ import { Cabin360 } from './components/Cabin360'
 import { FloorControl } from './components/FloorControl'
 import { advanceCamera, cameraViewAt, canLookAround, FRONT_VIEW } from './game/camera'
 import { animateTransit } from './game/transit'
+import { animatePassenger, passengerMotion } from './game/passengerMotion'
+import type { PassengerMotion } from './game/passengerMotion'
 import { useGameAudio } from './game/sound'
 
 export default function App({ requestChat = previewChat, cameraPreview = false }: {
@@ -35,7 +37,19 @@ export default function App({ requestChat = previewChat, cameraPreview = false }
   const targetView = useRef(FRONT_VIEW)
   const frame = useRef<number | null>(null)
   const canLook = cameraPreview || canLookAround(state.phase)
-  useGameAudio(state.phase, !cameraPreview && !exited)
+  const seen = useRef(new Set<string>())
+  const [motion, setMotion] = useState<PassengerMotion>()
+  const [closing, setClosing] = useState(false)
+  const play = useGameAudio(state.phase, !cameraPreview && !exited, closing)
+
+  useLayoutEffect(() => {
+    if (!motion || !shell.current) return
+    return animatePassenger(shell.current, motion, () => play.current('step'), () => setClosing(true), () => {
+      setClosing(false)
+      setMotion(undefined)
+      dispatch(motion.action)
+    })
+  }, [motion, play])
 
   useEffect(() => () => {
     if (frame.current !== null) cancelAnimationFrame(frame.current)
@@ -82,12 +96,19 @@ export default function App({ requestChat = previewChat, cameraPreview = false }
     resetView()
     dispatch({ type: 'next' })
   }
-  const toggle = (id: Id) => dispatch({ type: 'toggle', id })
+  function perform(action: PassengerMotion['action']) {
+    if (motion) return
+    const scene = passengerMotion(state, action, seen.current)
+    if (scene) seen.current.add(scene.key)
+    if (!scene || window.matchMedia('(prefers-reduced-motion: reduce)').matches) dispatch(action)
+    else setMotion(scene)
+  }
+  const toggle = (id: Id) => perform({ type: 'toggle', id })
   const depart = (force = false) => {
     resetView()
     setLooking(false)
     setTravelFloor(state.floor)
-    dispatch({ type: 'depart', ambushRoll: import.meta.env.VITE_FORCE_AMBUSH === 'true' ? 0 : Math.random(), force })
+    perform({ type: 'depart', ambushRoll: import.meta.env.VITE_FORCE_AMBUSH === 'true' ? 0 : Math.random(), force })
   }
   const answer = (id: Id, question: string, response: ChatResponse) => dispatch({
     type: 'asked', characterId: id, question, ...response,
@@ -113,7 +134,7 @@ export default function App({ requestChat = previewChat, cameraPreview = false }
       {(looking || cameraPreview) && <Cabin360 cubeRef={cube} state={state} input={input} travelFloor={travelFloor}
         onReturn={cameraPreview ? undefined : () => { resetView(); setLooking(false) }} />}
       {!cameraPreview && (
-        <FloorControl state={state} input={input} travelFloor={travelFloor} onInput={value => setEntry({ floor: state.floor, value })} hidden={looking} onDepart={() => depart()}
+        <FloorControl state={state} motion={motion} closing={closing} input={input} travelFloor={travelFloor} onInput={value => setEntry({ floor: state.floor, value })} hidden={looking} onDepart={() => depart()}
           onLookAround={canLook ? () => { resetView(); setLooking(true) } : undefined}>
           {state.phase !== 'profiles' && state.phase !== 'transit' && state.phase !== 'falling' && <div className="game-overlay">
             {state.floor === AMBUSH_FLOOR && state.ambushed && state.phase !== 'ending' && <p className="notice" role="alert">{eventText.ambush}</p>}
@@ -122,7 +143,7 @@ export default function App({ requestChat = previewChat, cameraPreview = false }
             {state.phase === 'boarding' && <Boarding state={state} onToggle={toggle} />}
             {state.phase === 'cable' && <CableEvent state={state} onNext={next} />}
             {state.phase === 'final' && <FinalChoice state={state} onToggle={toggle} onDepart={depart} />}
-            {state.phase === 'ending' && <Ending state={state} onRestart={() => { setEntry({ floor: 100, value: '' }); setTravelFloor(undefined); dispatch({ type: 'restart' }) }} />}
+            {state.phase === 'ending' && <Ending state={state} onRestart={() => { seen.current.clear(); setEntry({ floor: 100, value: '' }); setTravelFloor(undefined); dispatch({ type: 'restart' }) }} />}
           </div>}
         </FloorControl>
       )}

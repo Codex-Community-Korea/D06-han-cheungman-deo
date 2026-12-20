@@ -8,7 +8,7 @@ test('도착과 케이블 사건 단계에서 각각 준비된 효과음을 재�
   expect(soundForPhase('falling')).toBe('cable')
   expect(soundForPhase('intro')).toBeUndefined()
   expect(soundForPhase('interview')).toBeUndefined()
-  for (const name of ['floor-arrival', 'cable-strain']) {
+  for (const name of ['floor-arrival', 'cable-strain', 'step']) {
     expect(existsSync(`public/audio/sfx/${name}.wav`)).toBe(true)
   }
 })

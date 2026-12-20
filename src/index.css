@@ -172,8 +172,6 @@ meter::-moz-meter-bar { background: #d9a561; }
 @keyframes greed-fall { 0%, 50% { opacity: 1; translate: 0 0; } 62% { opacity: .8; translate: 0 -4px; } 78% { opacity: .5; translate: 0 6px; } 100% { opacity: .12; translate: 0 0; } }
 [data-phase='falling'] .floor-control-display { animation: greed-display-cut 1.8s steps(1, end) both; }
 @keyframes greed-display-cut { 0% { opacity: 1; } 60%, 100% { opacity: 0; } }
-.doorway .greed-farewell-father { left: 36%; max-width: 27%; animation: greed-farewell .4s .2s both; }
-.doorway .greed-farewell-daughter { left: 56%; max-width: 23%; height: 75%; animation: greed-farewell .4s .2s both; }
 @keyframes greed-farewell { from { opacity: 1; } to { opacity: 0; } }
 [data-phase='ending'][data-greed='true'] .floor-camera { opacity: .12; }
 .departure-dialogue { margin: .4rem 0; padding: .6rem .8rem; border-left: 2px solid #847067; color: #e8e3d6; background: #161411; }
@@ -183,6 +181,20 @@ meter::-moz-meter-bar { background: #d9a561; }
 .doorway { position: absolute; inset: 0; clip-path: inset(0 30% 0 23%); background: #0b0b0b; pointer-events: none; }
 .floor-control-scene[data-focus='true'] .doorway { background: radial-gradient(ellipse at 46.3% 45%, #242424, #080808 60%); }
 .doorway .door-character { position: absolute; left: 46.3%; bottom: 2%; width: auto; height: 88%; max-width: 43%; object-fit: contain; transform: translateX(-50%); transition: opacity .18s linear; will-change: opacity; }
+.doorway .greed-farewell-father { left: 38%; max-width: 25%; }
+.doorway .greed-farewell-daughter { left: 55%; height: 75%; max-width: 21%; }
+[data-phase='falling'] .doorway .door-character { animation: greed-farewell .4s .2s both; }
+.floor-control-scene .moving-passenger {
+  position: absolute; bottom: 2%; width: auto; height: 88%; pointer-events: none;
+  transform: translateX(-50%); transform-origin: 50% 30%; transition: none;
+}
+.floor-camera > .moving-passenger { left: 46.3%; }
+[data-motion='farewell'] .doorway .greed-farewell-daughter { animation: appear-daughter .32s ease-out; }
+@keyframes appear-daughter { from { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .game-overlay { transition: opacity .16s ease-out; }
+  [data-motion]:not([data-quick]) .game-overlay { opacity: 0; }
+}
 .doorway .door-character-bust { height: 80%; bottom: 10%; opacity: 0; }
 .floor-control-scene[data-bust-visible='true'] .door-character-full { opacity: 0; transition-delay: .12s; }
 .floor-control-scene[data-bust-visible='true'] .door-character-bust { opacity: 1; transition-delay: .12s; }
@@ -268,7 +280,7 @@ meter::-moz-meter-bar { background: #d9a561; }
   [data-phase='transit'] .floor-camera, [data-phase='transit'] .cabin-360 { scale: none; }
   .travel-shaft, [data-phase='transit'] .cube-front { animation: none; }
   [data-phase='falling'] .floor-camera, [data-phase='falling'] .floor-control-display, [data-phase='falling'] .travel-shaft { animation: none; }
-  [data-phase='falling'] .greed-farewell-father, [data-phase='falling'] .greed-farewell-daughter { animation: none; }
+  [data-phase='falling'] .doorway .door-character { animation: none; }
 }
 .character-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 1rem; padding: 0; list-style: none; align-items: stretch; }
 .character-card { display: flex; flex-direction: column; background: var(--panel); border: 1px solid #5d4329; border-radius: 5px; overflow: hidden; }
