@@ -1,13 +1,20 @@
-import type { Ref } from 'react'
+import type { CSSProperties, Ref } from 'react'
+import type { State } from '../types'
+import { travelBackground } from '../game/roster'
+import { FloorDisplay } from './FloorDisplay'
 
-export function Cabin360({ cubeRef, onReturn }: {
+export function Cabin360({ cubeRef, state, input, travelFloor, onReturn }: {
   cubeRef: Ref<HTMLDivElement>
+  state: State
+  input: string
+  travelFloor?: number
   onReturn?: () => void
 }) {
   return (
     <div className="cabin-360" aria-hidden={!onReturn}>
       <div className="cabin-cube" ref={cubeRef}>
-        <div className="cube-face cube-front">
+        <div className="cube-face cube-front" style={state.phase === 'transit' ? { '--shaft-wall': `url('${travelBackground}')` } as CSSProperties : undefined}>
+          <FloorDisplay state={state} input={input} travelFloor={travelFloor} />
           {onReturn && <button className="camera-controls" type="button" onClick={onReturn}
             onPointerDown={event => event.currentTarget.setPointerCapture(event.pointerId)}>조작 화면으로 돌아가기</button>}
         </div>
