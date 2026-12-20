@@ -36,12 +36,6 @@ export function gameReducer(state: State, action: Action): State {
           return { ...state, phase: 'intro' }
         case 'transit':
           if (state.floor === 1) return { ...state, phase: 'profiles', fromFloor: null }
-          if (state.floor === CABLE_FLOOR) {
-            return {
-              ...state, phase: 'cable', fromFloor: null,
-              durability: state.durability - 70 + (state.aboard.includes('mechanic') ? 40 : 0),
-            }
-          }
           return {
             ...state, phase: 'profiles', fromFloor: null,
             durability: state.durability - (state.floor === AMBUSH_FLOOR && state.ambushed ? 15 : 0),
@@ -114,6 +108,13 @@ export function gameReducer(state: State, action: Action): State {
 
       if ((state.phase !== 'boarding' && state.phase !== 'intro') || !canDepart(state)) return state
       const left = [...state.left, ...waitingPassengers(state)]
+
+      if (state.floor === CABLE_FLOOR) {
+        return {
+          ...state, phase: 'cable', left, disembarked: [],
+          durability: state.durability - 70 + (state.aboard.includes('mechanic') ? 40 : 0),
+        }
+      }
 
       const floor = nextFloor(state.floor)
       if (floor === undefined || floor === 1) return state

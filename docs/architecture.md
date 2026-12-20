@@ -25,10 +25,10 @@ Vite, React, TypeScript, Vitest, OpenAI API (Vite 개발 서버 경유). DB와 �
 |---|---|---|
 | Title | 시작, 도감 열기 | Intro |
 | Intro | B100에서 운전자 독백 후 OK 버튼으로 출발 | Transit |
-| Transit | 승강기 이동 및 문 닫힘 | 도착 시 Profiles 또는 CableEvent/Ending |
+| Transit | 승강기 이동 및 문 닫힘 | 도착 시 Profiles 또는 Ending |
 | Profiles | 정면에서 문 열림 후 자동 면담 | Interview |
 | Interview | 현재 층 인물에게 최대 3번 질문 (건너뛰기 가능) | Boarding |
-| Boarding | 인물 태우기·내리기 | Transit |
+| Boarding | 인물 태우기·내리기 | Transit 또는 B10의 CableEvent |
 | CableEvent | B10에서 줄어든 한도 확인 | FinalChoice |
 | FinalChoice | 한도 안으로 내리고 출발, 또는 하중 초과 강제 출발 | Ending |
 | Ending | 무사 도착 또는 추락, 다시 하기 | Title |
@@ -60,23 +60,22 @@ Vite, React, TypeScript, Vitest, OpenAI API (Vite 개발 서버 경유). DB와 �
 | 층 | 일 | 새 대기자 | 모두 태웠을 때 누적 |
 |---|---|---|---|
 | B100 | 시작, 독백 | 없음 | 0kg |
-| B90 | 첫 정차 (임시) | 가족 | 110kg |
-| B80 | 정차 | 의사 | 190kg |
-| B60 | 정차 | 정비공 | 295kg |
-| B50 | 정차 | 윤서 어머니 | 355kg |
-| B40 | 정차 | 범죄자 | 425kg |
-| B20 | 정차. 범죄자가 타 있으면 50%로 무혁 사건 | 노인 | 480kg |
-| B10 | 케이블 손상, 최종 선택 | 없음 | |
+| B80 | 첫 정차 | 가족 | 110kg |
+| B60 | 정차 | 정비공 | 215kg |
+| B50 | 정차 | 윤서 어머니 | 275kg |
+| B40 | 정차 | 범죄자 | 345kg |
+| B20 | 정차. 범죄자가 타 있으면 50%로 무혁 사건 | 노인 | 400kg |
+| B10 | 의사 면담 및 탑승 선택 후 케이블 손상, 최종 선택 | 의사 | 480kg |
 | 1F | 도착, 엔딩 | | |
 
-- 가족은 B90에 등장하고 어느 층에서든 내릴 수 있다. 일반 정차층에서는 출발하기 전까지 내린 인물을 다시 태울 수 있고, 출발하면 남겨진 인물로 기록한다. B90은 전용 배경과 층 표시가 준비되기 전까지 B80 배경과 텍스트 층 표시를 사용한다.
+- 한 정차층에는 한 팀만 등장한다. 일반 정차층에서는 출발하기 전까지 내린 인물을 다시 태울 수 있고, 출발하면 남겨진 인물로 기록한다.
 - 범죄자를 태우기 전에 그를 노리는 사람이 있다는 단서를 보여 준다.
 - 시연용으로 `VITE_FORCE_AMBUSH=true`를 설정하면 무혁이 탑승 중인 경우 반드시 사건이 발생한다.
 
 ## 상태
     Phase = 'title' | 'intro' | 'transit' | 'profiles' | 'interview' | 'boarding' | 'cable' | 'final' | 'ending'
     Id    = 'family' | 'doctor' | 'mechanic' | 'elder' | 'mother' | 'criminal'
-    State = { phase, floor: 100 | 90 | 80 | 60 | 50 | 40 | 20 | 10 | 1, fromFloor: Floor | null, durability, ambushed: boolean, left: Id[], disembarked: Id[], aboard: Id[], chats: Record<Id, Message[]>, found: Id[] }
+    State = { phase, floor: 100 | 80 | 60 | 50 | 40 | 20 | 10 | 1, fromFloor: Floor | null, durability, ambushed: boolean, left: Id[], disembarked: Id[], aboard: Id[], chats: Record<Id, Message[]>, found: Id[] }
     Action = next | toggle(id) | asked(characterId, question, reply, revealed) | depart(ambushRoll, force) | restart
 
 남은 질문 수 = 3 - 해당 대화의 사용자 메시지 수
