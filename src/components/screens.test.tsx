@@ -77,7 +77,7 @@ test('숫자 조작판은 다음 층만 확인하며 과적 상태에서는 출�
   expect(canConfirmFloor('75', 80, false)).toBe(false)
   expect(canConfirmFloor('80', 80, true)).toBe(false)
   const html = renderToStaticMarkup(<FloorControl input="" onInput={noop} state={{ ...state, floor: 80, phase: 'boarding', durability: 15, aboard: ['family', 'doctor'] }} onDepart={noop} />)
-  expect(html).toContain('/images/ui/elevator-panel.png')
+  expect(html).toContain('/images/backgrounds/ele_front.png')
   expect(html).toContain('B60')
   expect(html).toContain('aria-label="엘리베이터 상태"')
   expect(html).toContain('190 / 180 kg')
@@ -111,7 +111,8 @@ test('조작 화면과 주변 보기에서 같은 층수와 입력값을 메인 
 
 test('도착 직후 원본 승강기 전체 화면을 사용하고 면담 중 출발 버튼을 숨긴다', () => {
   const html = renderToStaticMarkup(<FloorControl input="" onInput={noop} state={{ ...state, floor: 80, phase: 'profiles' }} onDepart={noop} />)
-  expect(html).toContain('/images/ui/elevator-panel.png')
+  expect(html).toContain('/images/backgrounds/ele_front.png')
+  expect(html).not.toContain('/images/ui/elevator-panel.png')
   expect(html).toContain('/images/backgrounds/B80.png')
   expect(html).toContain('data-doors-open="true"')
   expect(html).toContain('data-focus="false"')

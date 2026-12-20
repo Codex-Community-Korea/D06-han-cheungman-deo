@@ -64,13 +64,13 @@ export function FloorControl({ state, input, onInput, hidden, onDepart, onLookAr
       <div className="floor-control-scene" data-doors-open={open} data-focus={focus} data-bust-visible={showBust}>
         <div className="floor-camera">
           <img className="floor-background" src={background} alt="" width={1672} height={941} />
-          <img className="elevator-art" src="/images/ui/elevator-panel.png" alt="승강기 문과 숫자 조작판" width={1670} height={942} />
+          <img className="elevator-art" src="/images/backgrounds/ele_front.png" alt="승강기 문과 숫자 조작판" width={1254} height={1254} />
           <div className="doorway" aria-hidden="true">
             <img className="door-background" src={background} alt="" width={1672} height={941} />
             {character?.portrait && <img className="door-character door-character-full" src={character.portrait} alt="" />}
             {bustPath && <img className="door-character door-character-bust" ref={bustImage} src={bustPath} alt="" decoding="async" />}
-            <img className="door-left" src="/images/ui/elevator-panel.png" alt="" width={1670} height={942} />
-            <img className="door-right" src="/images/ui/elevator-panel.png" alt="" width={1670} height={942} />
+            <img className="door-left" src="/images/backgrounds/ele_front.png" alt="" width={1254} height={1254} />
+            <img className="door-right" src="/images/backgrounds/ele_front.png" alt="" width={1254} height={1254} />
           </div>
           <FloorDisplay state={state} input={input} />
           {active && <div className="floor-keypad">
