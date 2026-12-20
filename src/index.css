@@ -37,7 +37,7 @@ h2 { font-size: clamp(1.4rem, 3vw, 1.85rem); letter-spacing: -.04em; }
 h3 { font-size: 1rem; }
 p { line-height: 1.7; }
 
-.game-shell { position: relative; isolation: isolate; display: grid; place-items: center; min-height: 100dvh; background: #080808; color: #eee; --ink: #eee; --muted: #aaa; --line: #555; --panel: #252525; --danger: #ffb5b5; --travel-x: 0px; --travel-y: 0px; --travel-shaft-y: 0px; --travel-shaft-opacity: 0; }
+.game-shell { position: relative; isolation: isolate; display: grid; place-items: center; min-height: 100dvh; background: #080808; color: #eee; --ink: #eee; --muted: #aaa; --line: #555; --panel: #252525; --danger: #ffb5b5; --travel-x: 0px; --travel-y: 0px; }
 .game-shell .cabin-360 { --cabin-front-image: url('/images/backgrounds/ele_front.png'); }
 .game-shell[data-looking='true'] { background: transparent; }
 .camera-controls {
@@ -161,8 +161,11 @@ meter::-moz-meter-bar { background: #d9a561; }
 .floor-control-scene img { display: block; width: 100%; height: auto; }
 .floor-control-scene .floor-background, .floor-control-scene .door-background { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 [data-phase='transit'] .floor-camera, [data-phase='transit'] .cabin-360 { translate: var(--travel-x, 0px) var(--travel-y, 0px); scale: 1.008; }
-.travel-shaft { position: absolute; inset: 0; opacity: var(--travel-shaft-opacity); background: var(--shaft-wall) center var(--travel-shaft-y) / 100% auto repeat-y; }
-[data-phase='transit'] .cube-front { background: var(--cabin-front-image) center / 100% 100% no-repeat, var(--shaft-wall) center var(--travel-shaft-y) / auto 100% repeat-y; }
+.travel-shaft { position: absolute; inset: 0; background: var(--shaft-wall) center 0 / 100% auto repeat-y; animation: shaft-scroll 2.2s ease-in-out both, shaft-reveal .16s .35s both; }
+[data-phase='transit'] .cube-front { background: var(--cabin-front-image) center / 100% 100% no-repeat, var(--shaft-wall) center 0 / auto 100% repeat-y; animation: cabin-shaft-scroll 2.2s ease-in-out both; }
+@keyframes shaft-scroll { from { background-position: center 0; } to { background-position: center 280dvh; } }
+@keyframes shaft-reveal { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cabin-shaft-scroll { from { background-position: center, center 0; } to { background-position: center, center 280dvh; } }
 /* 정사각형 정면 이미지를 동일한 위치에서 잘라 문과 조작판의 좌표를 맞춘다. */
 .floor-control-scene .elevator-art, .doorway .door-left, .doorway .door-right { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 34.4%; }
 .doorway { position: absolute; inset: 0; clip-path: inset(0 30% 0 23%); background: #0b0b0b; pointer-events: none; }
@@ -251,6 +254,7 @@ meter::-moz-meter-bar { background: #d9a561; }
 @media (prefers-reduced-motion: reduce) {
   .doorway img, .floor-camera, .floor-camera::after, .elevator-art { transition: none; animation: none; }
   [data-phase='transit'] .floor-camera, [data-phase='transit'] .cabin-360 { scale: none; }
+  .travel-shaft, [data-phase='transit'] .cube-front { animation: none; }
 }
 .character-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 1rem; padding: 0; list-style: none; align-items: stretch; }
 .character-card { display: flex; flex-direction: column; background: var(--panel); border: 1px solid #5d4329; border-radius: 5px; overflow: hidden; }

@@ -143,6 +143,7 @@ test('모든 층의 이동 효과는 전용 승강로 이미지를 사용한다'
     const moving: State = { ...state, phase: 'transit', fromFloor: floors[index], floor: floors[index + 1] }
     const control = renderToStaticMarkup(<FloorControl state={moving} input="" onInput={noop} onDepart={noop} />)
     const cabin = renderToStaticMarkup(<Cabin360 cubeRef={null} state={moving} input="" />)
+    expect(control.match(/class="travel-shaft"/g)).toHaveLength(2)
     for (const html of [control, cabin]) {
       expect(html).toContain('--shaft-wall:url(&#x27;/images/backgrounds/ele_shaft.png&#x27;)')
     }
