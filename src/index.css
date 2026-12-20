@@ -74,7 +74,7 @@ p { line-height: 1.7; }
   backface-visibility: hidden;
 }
 .cube-face span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: #ceb18a; font-size: clamp(2rem, 5vw, 4rem); white-space: nowrap; }
-.cube-front { transform: translateZ(calc(var(--cube-size) / -2)); background: url('/images/backgrounds/camera-preview.png') center / cover no-repeat; }
+.cube-front { transform: translateZ(calc(var(--cube-size) / -2)); background: var(--cabin-front-image, repeating-linear-gradient(90deg, #372a1f 0 6px, #1c1915 6px 24%, #49392b 24% 25%)) center / cover no-repeat; }
 .cube-right { transform: rotateY(-90deg) translateZ(calc(var(--cube-size) / -2)); }
 .cube-back { transform: rotateY(180deg) translateZ(calc(var(--cube-size) / -2)); }
 .cube-left { transform: rotateY(90deg) translateZ(calc(var(--cube-size) / -2)); }
