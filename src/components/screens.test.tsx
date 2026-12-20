@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import { createInitialState, gameReducer } from '../game/reducer'
 import { Profiles } from './Profiles'
+import { Intro } from './Intro'
 import { Transit } from './Transit'
 import { Interview } from './Interview'
 import { Boarding } from './Boarding'
@@ -22,10 +23,30 @@ test('공개 프로필과 단서가 등장 층에 따라 표시된다', () => {
   expect(html).toContain('지수 · 하린')
   expect(html).not.toContain('찢긴 진료 기록')
   expect(html).not.toContain('박은정')
-  const doctor = renderToStaticMarkup(<Profiles state={{ ...state, floor: 10, phase: 'profiles' }} />)
+  const doctor = renderToStaticMarkup(<Profiles state={{ ...state, floor: 50, phase: 'profiles' }} />)
   expect(doctor).toContain('찢긴 진료 기록')
   expect(doctor).not.toContain('지수 · 하린')
   expect(doctor).toContain('문 열림')
+  const b20 = renderToStaticMarkup(<Profiles state={{ ...state, floor: 20, phase: 'profiles' }} />)
+  expect(b20).toContain('오만수')
+  expect(b20).toContain('강유진')
+  expect(b20).toContain('40 kg')
+  expect(b20).toContain('/images/characters/yujin.png')
+  const b10 = renderToStaticMarkup(<Profiles state={{ ...state, floor: 10, phase: 'profiles' }} />)
+  expect(b10).toContain('박은정')
+})
+
+test('강유진 면담에서 새 소개와 상반신 에셋, 상황별 첫마디를 표시한다', () => {
+  const yujin: State = { ...state, floor: 20, phase: 'interview', interviewIndex: 1, aboard: ['mechanic'] }
+  const html = renderToStaticMarkup(
+    <FloorControl input="" onInput={noop} state={yujin} onDepart={noop}>
+      <Interview state={yujin} onAnswer={noop} onNext={noop} preview requestChat={async () => ({ reply: '답', revealed: false })} />
+    </FloorControl>,
+  )
+  expect(html).toContain('강유진')
+  expect(html).toContain('아빠, 그 머리끈')
+  expect(html).toContain('/images/characters/yujin-bust.png')
+  expect(html).not.toContain('elder-bust.png')
 })
 
 test('승강기 이동 화면은 출발 층과 도착 층, 닫힌 문 상태를 표시한다', () => {
@@ -34,9 +55,9 @@ test('승강기 이동 화면은 출발 층과 도착 층, 닫힌 문 상태를 
   expect(html).toContain('문 닫힘')
 })
 
-test('현재 층 면담 대상만 표시하고 세 질문을 사용하면 입력을 잠근다', () => {
+test('현재 층 면담 대상만 표시하고 다섯 질문을 사용하면 입력을 잠근다', () => {
   let interview: State = { ...state, floor: 80, phase: 'interview' }
-  for (let index = 0; index < 3; index++) {
+  for (let index = 0; index < 5; index++) {
     interview = gameReducer(interview, {
       type: 'asked', characterId: 'family', question: '질문', reply: '답', revealed: false,
     })
@@ -55,7 +76,7 @@ test('탑승 화면에서 대기자와 탑승자가 각각 표시된다', () => 
     <Boarding state={{ ...state, floor: 10, phase: 'boarding', aboard: ['family'] }} onToggle={noop} />,
   )
   expect(html).toContain('지수 · 하린 내리기')
-  expect(html).toContain('서미란 태우기')
+  expect(html).toContain('박은정 태우기')
   expect(html).not.toContain('지수 · 하린 태우기')
 })
 
@@ -86,12 +107,15 @@ test('숫자 조작판은 다음 층만 확인하며 과적 상태에서는 출�
 })
 
 test('B100 도입부는 빈 승강기의 닫힌 문과 출발 버튼을 표시한다', () => {
-  const html = renderToStaticMarkup(<FloorControl input="" onInput={noop} state={{ ...state, phase: 'intro' }} onDepart={noop} />)
+  const html = renderToStaticMarkup(<FloorControl input="" onInput={noop} state={{ ...state, phase: 'intro' }} onDepart={noop}><Intro /></FloorControl>)
   expect(html).toContain('/images/backgrounds/B100.png')
   expect(html).toContain('data-doors-open="false"')
   expect(html).toContain('aria-label="OK 출발"')
   expect(html).not.toContain('door-character')
   expect(html).toContain('B100.png')
+  expect(html).toContain('핵전쟁 이후')
+  expect(html).toMatch(/최대 .*5.*번 질문/)
+  expect(html).toContain('OK 버튼을 눌러 운행을 시작하세요')
 })
 
 test('조작 화면과 주변 보기에서 같은 층수와 입력값을 메인 표시창에 표시한다', () => {
@@ -119,6 +143,7 @@ test('모든 층의 이동 효과는 전용 승강로 이미지를 사용한다'
     const moving: State = { ...state, phase: 'transit', fromFloor: floors[index], floor: floors[index + 1] }
     const control = renderToStaticMarkup(<FloorControl state={moving} input="" onInput={noop} onDepart={noop} />)
     const cabin = renderToStaticMarkup(<Cabin360 cubeRef={null} state={moving} input="" />)
+    expect(control.match(/class="travel-shaft"/g)).toHaveLength(2)
     for (const html of [control, cabin]) {
       expect(html).toContain('--shaft-wall:url(&#x27;/images/backgrounds/ele_shaft.png&#x27;)')
     }

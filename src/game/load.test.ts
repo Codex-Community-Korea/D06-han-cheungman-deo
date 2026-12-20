@@ -16,12 +16,13 @@ describe('하중 규칙', () => {
   })
 
   test('층별 누적 하중 및 출발 경계', () => {
-    const aboard: Id[] = ['family', 'doctor', 'mechanic', 'mother', 'criminal', 'elder']
+    const aboard: Id[] = ['family', 'mechanic', 'doctor', 'criminal', 'elder', 'yujin', 'mother']
     const state = createInitialState()
     expect(currentLoad({ ...state, aboard: aboard.slice(0, 3) })).toBe(295)
-    expect(currentLoad({ ...state, aboard: aboard.slice(0, 5) })).toBe(425)
-    expect(currentLoad({ ...state, aboard })).toBe(480)
-    expect(canDepart({ ...state, aboard, durability: 90 })).toBe(true)
-    expect(canDepart({ ...state, aboard, durability: 89 })).toBe(false)
+    expect(currentLoad({ ...state, aboard: aboard.slice(0, 4) })).toBe(365)
+    expect(currentLoad({ ...state, aboard: aboard.slice(0, 6) })).toBe(460)
+    expect(currentLoad({ ...state, aboard })).toBe(520)
+    expect(canDepart({ ...state, aboard, durability: 100 })).toBe(true)
+    expect(canDepart({ ...state, aboard, durability: 99 })).toBe(false)
   })
 })

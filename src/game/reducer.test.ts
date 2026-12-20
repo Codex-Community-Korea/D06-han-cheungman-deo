@@ -2,14 +2,16 @@ import { describe, expect, test } from 'vitest'
 import type { Action, Id, State } from '../types'
 import { resolveEnding } from './ending'
 import { capacity, currentLoad } from './load'
-import { createInitialState, gameReducer, remainingQuestions, waitingPassengers } from './reducer'
+import { createInitialState, gameReducer, interviewTarget, remainingQuestions, waitingPassengers } from './reducer'
 
 function apply(state: State, ...actions: Action[]): State {
   return actions.reduce(gameReducer, state)
 }
 
 function board(state: State, ...ids: Id[]): State {
-  return apply(state, { type: 'next' }, { type: 'next' }, ...ids.map(id => ({ type: 'toggle' as const, id })))
+  let boarding = apply(state, { type: 'next' })
+  while (boarding.phase === 'interview') boarding = apply(boarding, { type: 'next' })
+  return apply(boarding, ...ids.map(id => ({ type: 'toggle' as const, id })))
 }
 
 function depart(state: State, ambushRoll = 1, force = false): State {
@@ -26,17 +28,18 @@ function reachB20(ambushRoll = 1, mechanic = true, criminal = true): State {
   const start = gameReducer(createInitialState(), { type: 'next' })
   const b80 = board(travel(start), 'family')
   const b60 = board(travel(b80), ...(mechanic ? ['mechanic' as const] : []))
-  const b50 = board(travel(b60), 'mother')
-  const b40 = board(travel(b50), ...(criminal ? ['criminal' as const] : []))
+  const b50 = board(travel(b60), 'doctor')
+  let b40 = board(travel(b50), ...(criminal ? ['criminal' as const] : []))
+  if (!mechanic) b40 = apply(b40, { type: 'toggle', id: 'family' })
   return travel(b40, ambushRoll)
 }
 
 function reachFinal(ambushRoll = 1, mechanic = true): State {
-  let b20 = board(reachB20(ambushRoll, mechanic), 'elder')
-  if (b20.ambushed && mechanic) b20 = apply(b20, { type: 'toggle', id: 'mother' })
-  if (!mechanic) b20 = apply(b20, { type: 'toggle', id: 'family' })
-  if (!mechanic && b20.ambushed) b20 = apply(b20, { type: 'toggle', id: 'mother' })
-  const b10 = board(travel(b20), 'doctor')
+  let b20 = board(reachB20(ambushRoll, mechanic), 'elder', 'yujin')
+  if (mechanic) b20 = apply(b20, { type: 'toggle', id: 'criminal' })
+  if (b20.ambushed && mechanic) b20 = apply(b20, { type: 'toggle', id: 'elder' })
+  if (!mechanic) b20 = apply(b20, { type: 'toggle', id: 'doctor' })
+  const b10 = board(travel(b20), 'mother')
   return depart(b10)
 }
 
@@ -44,10 +47,10 @@ describe('게임 진행', () => {
   test('첫 층에서 출발하여 무사 도착하고 초기화한다', () => {
     let state = reachFinal()
     expect(state).toMatchObject({ phase: 'final', floor: 10, durability: 70 })
-    expect(currentLoad(state)).toBe(480)
+    expect(currentLoad(state)).toBe(450)
     expect(depart(state)).toBe(state)
-    state = apply(state, { type: 'toggle', id: 'doctor' })
-    expect(currentLoad(state)).toBe(400)
+    state = apply(state, { type: 'toggle', id: 'mother' })
+    expect(currentLoad(state)).toBe(390)
     state = travel(state)
     expect(state).toMatchObject({ phase: 'profiles', floor: 1 })
     state = apply(state, { type: 'next' })
@@ -65,15 +68,15 @@ describe('게임 진행', () => {
   })
 
   test('B20 습격으로 이미 손상된 케이블의 허용 하중이 추가로 감소한다', () => {
-    const b20 = board(reachB20(0), 'elder')
+    const b20 = board(reachB20(0), 'elder', 'yujin')
     expect(b20).toMatchObject({ phase: 'boarding', floor: 20, ambushed: true, durability: 55 })
     expect(capacity(b20)).toBe(340)
     expect(depart(b20, 0, true)).toBe(b20)
     const final = reachFinal(0)
     expect(capacity(final)).toBe(340)
-    expect(currentLoad(final)).toBe(420)
-    const safe = apply(travel(apply(final, { type: 'toggle', id: 'doctor' })), { type: 'next' })
-    expect(currentLoad(safe)).toBe(340)
+    expect(currentLoad(final)).toBe(395)
+    const safe = apply(travel(apply(final, { type: 'toggle', id: 'mother' })), { type: 'next' })
+    expect(currentLoad(safe)).toBe(335)
     expect(resolveEnding(safe)).toBe('safe')
     expect(safe.floor).toBe(1)
   })
@@ -100,7 +103,7 @@ describe('게임 진행', () => {
   test('B50에서 B40으로 이동할 때 한 번만 케이블이 손상되고 정차 중 정비공 재탑승으로 보너스를 복구한다', () => {
     const b80 = board(travel(apply(createInitialState(), { type: 'next' })), 'family')
     const b60 = board(travel(b80), 'mechanic')
-    const b50 = board(travel(b60), 'mother')
+    const b50 = board(travel(b60), 'doctor')
     const moving = depart(b50)
     expect(moving).toMatchObject({ phase: 'transit', fromFloor: 50, floor: 40, durability: 100 })
     const event = apply(moving, { type: 'next' })
@@ -140,21 +143,25 @@ describe('게임 진행', () => {
     expect(apply(removed, { type: 'toggle', id: 'family' })).toEqual(b60)
     const b50 = travel(removed)
     expect(b50.left).toEqual(['family', 'mechanic'])
-    expect(waitingPassengers(b50)).toEqual(['mother'])
+    expect(waitingPassengers(b50)).toEqual(['doctor'])
   })
 
-  test('여섯 정차 층에서 한 팀씩 등장하고 면담할 수 있다', () => {
+  test('새 정차 순서로 B20의 두 인물을 포함한 일곱 팀을 면담한다', () => {
     let state = travel(apply(createInitialState(), { type: 'next' }))
     const route = [
-      [80, 'family'], [60, 'mechanic'], [50, 'mother'],
-      [40, 'criminal'], [20, 'elder'], [10, 'doctor'],
+      [80, ['family']], [60, ['mechanic']], [50, ['doctor']],
+      [40, ['criminal']], [20, ['elder', 'yujin']], [10, ['mother']],
     ] as const
-    for (const [floor, id] of route) {
+    for (const [floor, ids] of route) {
       expect(state.floor).toBe(floor)
-      expect(waitingPassengers(state)).toEqual([id])
+      expect(waitingPassengers(state)).toEqual(ids)
       state = apply(state, { type: 'next' })
-      expect(remainingQuestions(state, id)).toBe(3)
-      state = apply(state, { type: 'next' }, { type: 'toggle', id })
+      for (const id of ids) {
+        expect(interviewTarget(state)).toBe(id)
+        expect(remainingQuestions(state, id)).toBe(5)
+        state = apply(state, { type: 'next' })
+      }
+      expect(state.phase).toBe('boarding')
       const moving = depart(state)
       if (floor === 10) {
         state = moving
@@ -162,11 +169,24 @@ describe('게임 진행', () => {
       }
       expect(moving).toMatchObject({ phase: 'transit', fromFloor: floor })
       expect(waitingPassengers(moving)).toEqual([])
-      expect(apply(moving, { type: 'toggle', id })).toBe(moving)
+      expect(apply(moving, { type: 'toggle', id: ids[0] })).toBe(moving)
       state = apply(moving, { type: 'next' })
       if (state.phase === 'cable') state = apply(state, { type: 'next' })
     }
     expect(state).toMatchObject({ floor: 10, phase: 'final' })
+  })
+
+  test('B20에서 두 사람을 각각 면담하고 독립적으로 탑승할 수 있다', () => {
+    const elder = apply(reachB20(), { type: 'next' })
+    const question: Action = { type: 'asked', characterId: 'yujin', question: '질문', reply: '답', revealed: false }
+    expect(interviewTarget(elder)).toBe('elder')
+    expect(apply(elder, question)).toBe(elder)
+    const yujin = apply(elder, { type: 'next' })
+    expect(interviewTarget(yujin)).toBe('yujin')
+    expect(apply(yujin, question).chats.yujin).toHaveLength(2)
+    const boarding = apply(yujin, { type: 'next' }, { type: 'toggle', id: 'yujin' })
+    expect(boarding.aboard).toContain('yujin')
+    expect(waitingPassengers(boarding)).toEqual(['elder'])
   })
 
   test('출발 중 면담할 수 없으며 도착 후 문 열림에서 자동 면담으로 진행한다', () => {
@@ -188,7 +208,7 @@ describe('게임 진행', () => {
   })
 })
 
-test('캐릭터별 세 번의 질문과 공개 정보만 기록한다', () => {
+test('캐릭터별 다섯 번의 질문과 공개 정보만 기록한다', () => {
   const interview = apply(travel(apply(createInitialState(), { type: 'next' })), { type: 'next' })
   const asked: Action = { type: 'asked', characterId: 'family', question: '질문', reply: '답', revealed: true }
   expect(apply(interview, { ...asked, characterId: 'elder' })).toBe(interview)
@@ -196,10 +216,10 @@ test('캐릭터별 세 번의 질문과 공개 정보만 기록한다', () => {
   expect(apply(interview, { ...asked, question: ' ' })).toBe(interview)
   expect(apply(interview, { ...asked, question: '가'.repeat(101) })).toBe(interview)
   expect(apply(interview, { ...asked, reply: '' })).toBe(interview)
-  const answered = apply(interview, asked, asked, asked)
+  const answered = apply(interview, asked, asked, asked, asked, asked)
   expect(remainingQuestions(answered, 'family')).toBe(0)
-  expect(remainingQuestions(answered, 'doctor')).toBe(3)
-  expect(answered.chats.family).toHaveLength(6)
+  expect(remainingQuestions(answered, 'doctor')).toBe(5)
+  expect(answered.chats.family).toHaveLength(10)
   expect(answered.found).toEqual(['family'])
   expect(answered.aboard).toEqual(interview.aboard)
   expect(answered.durability).toBe(interview.durability)

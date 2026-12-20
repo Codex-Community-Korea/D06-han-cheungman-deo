@@ -3,8 +3,8 @@ import type { FormEvent } from 'react'
 import type { ChatResponse, Id, State } from '../types'
 import type { ChatClient } from '../ai/client'
 import { fallbackReply } from '../ai/fallback'
-import { remainingQuestions, waitingPassengers } from '../game/reducer'
-import { characters } from '../data/characters'
+import { interviewTarget, remainingQuestions, waitingPassengers } from '../game/reducer'
+import { characterGreeting, characters } from '../data/characters'
 import { eventText } from '../data/events'
 
 type Props = {
@@ -16,7 +16,8 @@ type Props = {
 }
 
 export function Interview({ state, requestChat, onAnswer, onNext, preview }: Props) {
-  const active = waitingPassengers(state)[0]
+  const active = interviewTarget(state)
+  const hasNext = state.interviewIndex + 1 < waitingPassengers(state).length
   const [question, setQuestion] = useState('')
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
@@ -63,11 +64,12 @@ export function Interview({ state, requestChat, onAnswer, onNext, preview }: Pro
             <div><span className="dialogue-floor">B{state.floor} · 면담 기록</span><h2>{characters[active].name}</h2></div>
             <span>남은 질문 {remaining}회</span>
           </header>
+          <p className="dialogue-introduction">{characters[active].introduction}</p>
           <p className="dialogue-clue"><strong>관찰 단서</strong> {characters[active].clue}</p>
           {preview && <p className="dialogue-clue">임시 응답 사용 중</p>}
           {active === 'criminal' && <p className="notice">{eventText.criminalWarning}</p>}
           <div className="dialogue-log" ref={log} role="log" aria-label="대화 기록">
-            <p className="message character-message">{characters[active].greeting}</p>
+            <p className="message character-message">{characterGreeting(state, active)}</p>
             {state.chats[active].map((message, index) => (
               <p key={index} className={`message ${message.role === 'user' ? 'user-message' : 'character-message'}`}>
                 <small>{message.role === 'user' ? '운전자' : characters[active].name}</small>
@@ -81,7 +83,7 @@ export function Interview({ state, requestChat, onAnswer, onNext, preview }: Pro
             <input id="question" aria-label="캐릭터에게 질문" value={question} onChange={event => setQuestion(event.target.value)}
               maxLength={100} disabled={pending || remaining === 0} placeholder="단서를 바탕으로 질문하세요" required />
             <button className="primary" disabled={pending || remaining === 0 || !question.trim()}>질문</button>
-            <button type="button" disabled={pending} onClick={onNext}>탑승 선택</button>
+            <button type="button" disabled={pending} onClick={onNext}>{hasNext ? '다음 면담' : '탑승 선택'}</button>
           </form>
         </>
       )}

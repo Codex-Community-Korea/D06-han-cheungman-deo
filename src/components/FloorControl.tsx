@@ -3,7 +3,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import type { Floor, State } from '../types'
 import { floorBackground, nextFloor, travelBackground } from '../game/roster'
 import { canDepart } from '../game/load'
-import { waitingPassengers } from '../game/reducer'
+import { interviewTarget, waitingPassengers } from '../game/reducer'
 import { characters } from '../data/characters'
 import { GameHud } from './GameHud'
 import { canEnterFloor, FloorDisplay } from './FloorDisplay'
@@ -26,7 +26,7 @@ export function FloorControl({ state, input, travelFloor, onInput, hidden, onDep
   const active = canEnterFloor(state)
   const open = state.phase === 'profiles' || state.phase === 'interview' || state.phase === 'boarding'
   const focus = state.phase === 'interview'
-  const activeCharacter = open ? waitingPassengers(state)[0] : undefined
+  const activeCharacter = focus ? interviewTarget(state) : open ? waitingPassengers(state)[0] : undefined
   const character = activeCharacter ? characters[activeCharacter] : undefined
   const bustPath = character?.bust
   const bustImage = useRef<HTMLImageElement>(null)

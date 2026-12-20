@@ -7,6 +7,7 @@ export const weights: Record<Id, number> = {
   elder: 55,
   mother: 60,
   criminal: 70,
+  yujin: 40,
 }
 
 export const floors: readonly Floor[] = [100, 80, 60, 50, 40, 20, 10, 1]
@@ -27,9 +28,9 @@ export const arrivals: Record<Floor, readonly Id[]> = {
   100: [],
   80: ['family'],
   60: ['mechanic'],
-  50: ['mother'],
+  50: ['doctor'],
   40: ['criminal'],
-  20: ['elder'],
-  10: ['doctor'],
+  20: ['elder', 'yujin'],
+  10: ['mother'],
   1: [],
 }
