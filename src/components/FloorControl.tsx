@@ -65,9 +65,11 @@ export function FloorControl({ state, input, travelFloor, onInput, hidden, onDep
       <div className="floor-control-scene" data-doors-open={open} data-focus={focus} data-bust-visible={showBust}>
         <div className="floor-camera">
           <img className="floor-background" src={background} alt="" width={1672} height={941} />
+          {state.phase === 'transit' && <div className="travel-shaft" aria-hidden="true" />}
           <img className="elevator-art" src="/images/backgrounds/ele_front.png" alt="승강기 문과 숫자 조작판" width={1254} height={1254} />
           <div className="doorway" aria-hidden="true">
             <img className="door-background" src={background} alt="" width={1672} height={941} />
+            {state.phase === 'transit' && <div className="travel-shaft" aria-hidden="true" />}
             {character?.portrait && <img className="door-character door-character-full" src={character.portrait} alt="" />}
             {bustPath && <img className="door-character door-character-bust" ref={bustImage} src={bustPath} alt="" decoding="async" />}
             <img className="door-left" src="/images/backgrounds/ele_front.png" alt="" width={1254} height={1254} />

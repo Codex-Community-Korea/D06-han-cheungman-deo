@@ -85,7 +85,7 @@ p { line-height: 1.7; }
   background: repeating-linear-gradient(90deg, #392d23 0 6px, #211c17 6px 24%, #46362a 24% 25%);
   backface-visibility: hidden;
 }
-.cube-front { transform: translateZ(calc(var(--cube-size) / -2)); background: var(--cabin-front-image) center / 100% 100% no-repeat, var(--shaft-image, none) center / auto 150% no-repeat; background-color: #111; }
+.cube-front { transform: translateZ(calc(var(--cube-size) / -2)); background: var(--cabin-front-image) center / 100% 100% no-repeat; background-color: #111; }
 .cube-right { transform: rotateY(-90deg) translateZ(calc(var(--cube-size) / -2)); background: url('/images/backgrounds/ele_right.png') center / 100% 100% no-repeat; }
 .cube-back { transform: rotateY(180deg) translateZ(calc(var(--cube-size) / -2)); background: url('/images/backgrounds/ele_back.png') center / 100% 100% no-repeat; }
 .cube-left { transform: rotateY(90deg) translateZ(calc(var(--cube-size) / -2)); background: url('/images/backgrounds/ele_left.png') center / 100% 100% no-repeat; }
@@ -161,8 +161,13 @@ meter::-moz-meter-bar { background: #d9a561; }
 .floor-control-scene img { display: block; width: 100%; height: auto; }
 .floor-control-scene .floor-background, .floor-control-scene .door-background { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 [data-phase='transit'] .floor-camera, [data-phase='transit'] .cabin-360 { translate: var(--travel-x, 0px) var(--travel-y, 0px); scale: 1.008; }
-[data-phase='transit'] .floor-background, [data-phase='transit'] .door-background { transform: translateY(var(--travel-shaft-y, 0px)) scale(1.3); }
-[data-phase='transit'] .cube-front { background-position: center, center calc(50% + var(--travel-shaft-y, 0px)); }
+[data-phase='transit'] {
+  --shaft-beams: linear-gradient(to bottom, transparent 0 76%, #11100f 76% 81%, #655b4e 81% 83%, #312b25 83% 93%, #0a0909 93% 100%);
+  --shaft-rails: repeating-linear-gradient(90deg, #131517 0 15%, #292a29 15% 17%, #0a0b0c 17% 20%, #161819 20% 40%);
+  --shaft-beam-size: clamp(90px, 18vh, 180px);
+}
+.travel-shaft { position: absolute; inset: 0; background: var(--shaft-beams) center var(--travel-shaft-y) / 100% var(--shaft-beam-size) repeat-y, var(--shaft-rails); }
+[data-phase='transit'] .cube-front { background: var(--cabin-front-image) center / 100% 100% no-repeat, var(--shaft-beams) center var(--travel-shaft-y) / 100% var(--shaft-beam-size) repeat-y, var(--shaft-rails); }
 /* 정사각형 정면 이미지를 동일한 위치에서 잘라 문과 조작판의 좌표를 맞춘다. */
 .floor-control-scene .elevator-art, .doorway .door-left, .doorway .door-right { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 34.4%; }
 .doorway { position: absolute; inset: 0; clip-path: inset(0 30% 0 23%); background: #0b0b0b; pointer-events: none; }
@@ -172,6 +177,7 @@ meter::-moz-meter-bar { background: #d9a561; }
 .floor-control-scene[data-bust-visible='true'] .door-character-full { opacity: 0; transition-delay: .12s; }
 .floor-control-scene[data-bust-visible='true'] .door-character-bust { opacity: 1; transition-delay: .12s; }
 .doorway .door-left, .doorway .door-right { transition: transform 1.1s ease-in-out; will-change: transform; }
+[data-phase='transit'] .doorway .door-left, [data-phase='transit'] .doorway .door-right { transition-duration: .35s; }
 .door-left { clip-path: inset(0 53.7% 0 23%); }
 .door-right { clip-path: inset(0 30% 0 46.3%); }
 .floor-control-scene[data-doors-open='true'] .door-left { transform: translateX(-23.3%); }
@@ -180,9 +186,9 @@ meter::-moz-meter-bar { background: #d9a561; }
 [data-phase='profiles'] .door-right { animation: actual-door-right 1.1s ease-in-out both; }
 @keyframes actual-door-left { from { transform: translateX(0); } to { transform: translateX(-23.3%); } }
 @keyframes actual-door-right { from { transform: translateX(0); } to { transform: translateX(23.7%); } }
-.floor-control-display { position: absolute; inset: 20.6% 15.2% 63% 75.2%; display: flex; flex-direction: column; justify-content: center; align-items: center; color: #eee; font: 700 2.7cqw ui-monospace, monospace; }
+.floor-control-display { position: absolute; inset: 20.6% 15.2% 63% 75.2%; display: flex; flex-direction: column; justify-content: center; align-items: center; color: #eee; container-type: inline-size; }
 .floor-control-display img { width: 100%; height: 100%; object-fit: contain; }
-.floor-control-display strong { font-family: 'OneMF HUD', ui-monospace, monospace; color: #eda52a; }
+.floor-control-display strong { font: 400 45cqw/1 'OneMF HUD', ui-monospace, monospace; color: #eda52a; }
 .cube-front .floor-control-display { inset: 26.6% 15.2% 64.2% 75.2%; font-size: 2.7vw; backface-visibility: hidden; }
 .floor-keypad { position: absolute; left: 74.2%; top: 45.7%; width: 11.4%; height: 25.7%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 3%; }
 .floor-keypad button { min-width: 0; min-height: 0; padding: 0; border: 1px solid transparent; background: transparent; border-radius: 4px; }
@@ -238,7 +244,6 @@ meter::-moz-meter-bar { background: #d9a561; }
 @media (prefers-reduced-motion: reduce) {
   .doorway img, .floor-camera, .floor-camera::after, .elevator-art { transition: none; animation: none; }
   [data-phase='transit'] .floor-camera, [data-phase='transit'] .cabin-360 { scale: none; }
-  [data-phase='transit'] .floor-background, [data-phase='transit'] .door-background { transform: none; }
 }
 .character-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 1rem; padding: 0; list-style: none; align-items: stretch; }
 .character-card { display: flex; flex-direction: column; background: var(--panel); border: 1px solid #5d4329; border-radius: 5px; overflow: hidden; }
