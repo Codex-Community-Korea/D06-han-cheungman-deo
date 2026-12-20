@@ -12,6 +12,9 @@ afterEach(() => vi.unstubAllGlobals())
 test('서버는 캐릭터와 질문 횟수, 길이, 메시지 순서를 검사한다', () => {
   expect(parseChatRequest(request)).toEqual(request)
   expect(parseChatRequest({ ...request, characterId: 'yujin' })).not.toBeNull()
+  expect(parseChatRequest({ ...request, characterId: 'yujin', fatherAboard: false })).toEqual({ ...request, characterId: 'yujin', fatherAboard: false })
+  expect(parseChatRequest({ ...request, characterId: 'yujin', fatherAboard: 'true' })).toBeNull()
+  expect(parseChatRequest({ ...request, fatherAboard: true })).toBeNull()
   expect(parseChatRequest({ ...request, characterId: '__proto__' })).toBeNull()
   expect(parseChatRequest({ ...request, messages: [{ role: 'system', content: '비밀' }] })).toBeNull()
   expect(parseChatRequest({ ...request, messages: [{ role: 'user', content: '가'.repeat(101) }] })).toBeNull()
@@ -50,4 +53,15 @@ test('API 오류나 불완전한 응답은 게임에 성공 답변으로 전달�
   vi.stubGlobal('fetch', fetch)
   await expect(generateChat(request, 'test-key', 'gpt-6.1-terra')).rejects.toThrow('OpenAI request failed')
   await expect(generateChat(request, 'test-key', 'gpt-6.1-terra')).rejects.toThrow('Incomplete response')
+})
+
+test('유진 면담의 AI 프롬프트에 아버지 탑승 여부를 반영한다', async () => {
+  const fetch = vi.fn().mockImplementation(() => Promise.resolve(new Response(JSON.stringify({
+    status: 'completed', output: [{ type: 'message', content: [{ type: 'output_text', text: JSON.stringify({ reply: '아빠는 제가 여기 있는 거 알아요?', revealed: false }) }] }],
+  }))))
+  vi.stubGlobal('fetch', fetch)
+  await generateChat({ ...request, characterId: 'yujin', fatherAboard: true }, 'test-key', 'gpt-6.1-terra')
+  await generateChat({ ...request, characterId: 'yujin', fatherAboard: false }, 'test-key', 'gpt-6.1-terra')
+  expect(JSON.parse(fetch.mock.calls[0][1].body).instructions).toContain('아버지는 승강기에 타 있다')
+  expect(JSON.parse(fetch.mock.calls[1][1].body).instructions).toContain('아버지는 승강기에 타고 있지 않다')
 })

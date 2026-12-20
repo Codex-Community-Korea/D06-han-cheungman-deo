@@ -86,7 +86,7 @@ export function gameReducer(state: State, action: Action): State {
           ...state,
           aboard: state.aboard.filter(id => id !== action.id),
           left: state.phase === 'final' ? [...state.left, action.id] : state.left,
-          disembarked: state.phase === 'boarding' ? [action.id, ...state.disembarked] : state.disembarked,
+          disembarked: [action.id, ...state.disembarked],
           durability: state.durability - (state.cableDamaged && action.id === 'mechanic' ? 40 : 0),
         }
       }
@@ -134,13 +134,13 @@ export function gameReducer(state: State, action: Action): State {
         const ending = resolveEnding(departure)
         if (ending === 'crash' && !action.force) return state
         return ending === 'safe'
-          ? { ...departure, phase: 'transit', floor: 1, fromFloor: state.floor }
-          : { ...departure, phase: 'ending' }
+          ? { ...departure, phase: 'transit', floor: 1, fromFloor: state.floor, disembarked: [] }
+          : { ...departure, phase: 'ending', disembarked: [] }
       }
 
       if (state.phase !== 'boarding' && state.phase !== 'intro') return state
       if (state.floor === 10 && state.phase === 'boarding') {
-        return { ...state, phase: 'final', left: [...state.left, ...waitingPassengers(state)], disembarked: [] }
+        return { ...state, phase: 'final', left: [...state.left, ...waitingPassengers(state)] }
       }
       const follows = mechanicWillFollow(state)
       const departure = follows ? mechanicDeparture(state) : { ...state, left: [...state.left, ...waitingPassengers(state)], disembarked: [] }

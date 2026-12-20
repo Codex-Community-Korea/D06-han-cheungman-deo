@@ -76,9 +76,13 @@ export const characters: Record<Id, CharacterPreview> = {
   },
 }
 
-export function characterGreeting(state: State, id: Id) {
+export function characterOpeningLines(state: State, id: Id) {
   if (id === 'yujin' && state.aboard.includes('mechanic')) {
-    return '아빠, 그 머리끈 아직도 갖고 있었어? 첫 피난 날, 문 닫기 전에 나 봤잖아. 이번엔 내가 타고 싶다고 말해도 돼?'
+    return [
+      { speaker: '강유진', text: '아빠, 그 머리끈 아직도 갖고 있었어?' },
+      { speaker: '강두식', text: '네가 찾을까 봐.' },
+      { speaker: '강유진', text: '첫 피난 날, 문 닫기 전에 나 봤잖아. 이번엔 내가 타고 싶다고 말해도 돼?' },
+    ]
   }
-  return characters[id].greeting
+  return [{ speaker: characters[id].name, text: characters[id].greeting }]
 }
