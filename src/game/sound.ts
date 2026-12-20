@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { Phase } from '../types'
 
 const sounds = {
+  step: { file: '/audio/sfx/step.wav', volume: .48 },
   arrival: { file: '/audio/sfx/floor-arrival.wav', volume: .65 },
   cable: { file: '/audio/sfx/cable-strain.wav', volume: .6 },
 } as const
@@ -17,7 +18,7 @@ export function musicForPhase(phase: Phase) {
   return phase === 'title' ? '/audio/bgm/title.wav' : '/audio/bgm/interview.wav'
 }
 
-export function useGameAudio(phase: Phase, enabled: boolean) {
+export function useGameAudio(phase: Phase, enabled: boolean, quiet: boolean) {
   const play = useRef<(sound: Sound) => void>(() => {})
   const music = useRef<HTMLAudioElement | null>(null)
   const track = musicForPhase(phase)
@@ -99,4 +100,10 @@ export function useGameAudio(phase: Phase, enabled: boolean) {
     const sound = soundForPhase(phase)
     if (enabled && sound) play.current(sound)
   }, [phase, enabled])
+
+  useEffect(() => {
+    if (music.current) music.current.muted = quiet || phase === 'falling'
+  }, [quiet, phase, enabled])
+
+  return play
 }

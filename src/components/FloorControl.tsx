@@ -4,6 +4,7 @@ import type { Floor, State } from '../types'
 import { floorBackground, nextFloor, travelBackground } from '../game/roster'
 import { canDepart, mechanicWillFollow } from '../game/load'
 import { interviewTarget, waitingPassengers } from '../game/reducer'
+import type { PassengerMotion } from '../game/passengerMotion'
 import { characters } from '../data/characters'
 import { GameHud } from './GameHud'
 import { canEnterFloor, FloorDisplay } from './FloorDisplay'
@@ -12,8 +13,21 @@ export function canConfirmFloor(input: string, destination: Floor | undefined, d
   return !disabled && destination !== undefined && (input === '' || Number(input) === destination)
 }
 
-export function FloorControl({ state, input, travelFloor, onInput, hidden, onDepart, onLookAround, children }: {
+function MovingPassenger({ motion }: { motion: PassengerMotion }) {
+  const farewell = motion.kind === 'farewell'
+  const character = characters[farewell ? 'mechanic' : motion.action.id]
+  return (
+    <div className={farewell ? 'moving-passenger greed-farewell-father' : 'moving-passenger'} aria-hidden="true">
+      <img className="passenger-front" src={character.portrait} alt="" />
+      {motion.showBack && <img className="passenger-back" src={character.back} alt="" />}
+    </div>
+  )
+}
+
+export function FloorControl({ state, motion, closing, input, travelFloor, onInput, hidden, onDepart, onLookAround, children }: {
   state: State
+  motion?: PassengerMotion
+  closing?: boolean
   input: string
   travelFloor?: number
   onInput: (value: string) => void
@@ -24,9 +38,10 @@ export function FloorControl({ state, input, travelFloor, onInput, hidden, onDep
 }) {
   const destination = nextFloor(state.floor)
   const active = canEnterFloor(state)
-  const open = state.phase === 'profiles' || state.phase === 'interview' || state.phase === 'boarding'
+  const farewell = motion?.kind === 'farewell'
+  const open = state.phase === 'final' || state.phase === 'profiles' || state.phase === 'interview' || state.phase === 'boarding'
   const focus = state.phase === 'interview'
-  const activeCharacter = focus ? interviewTarget(state) : open ? waitingPassengers(state)[0] : undefined
+  const activeCharacter = focus ? interviewTarget(state) : open && state.phase !== 'final' ? waitingPassengers(state)[0] : undefined
   const character = activeCharacter ? characters[activeCharacter] : undefined
   const bustPath = character?.bust
   const bustImage = useRef<HTMLImageElement>(null)
@@ -64,7 +79,7 @@ export function FloorControl({ state, input, travelFloor, onInput, hidden, onDep
 
   return (
     <section className="floor-control" hidden={hidden} aria-label="승강기 운전실">
-      <div className="floor-control-scene" data-doors-open={open} data-focus={focus} data-bust-visible={showBust}>
+      <div className="floor-control-scene" inert={!!motion} data-motion={motion?.kind} data-quick={motion?.quick || undefined} data-doors-open={open && !closing} data-focus={focus} data-bust-visible={showBust}>
         <div className="floor-camera" style={moving ? { '--shaft-wall': `url('${travelBackground}')` } as CSSProperties : undefined}>
           <img className="floor-background" src={background} alt="" width={1672} height={941} />
           {moving && <div className="travel-shaft" aria-hidden="true" />}
@@ -72,15 +87,17 @@ export function FloorControl({ state, input, travelFloor, onInput, hidden, onDep
           <div className="doorway" aria-hidden="true">
             <img className="door-background" src={background} alt="" width={1672} height={941} />
             {moving && <div className="travel-shaft" aria-hidden="true" />}
-            {character?.portrait && <img className="door-character door-character-full" src={character.portrait} alt="" />}
+            {!motion && character?.portrait && <img className="door-character door-character-full" src={character.portrait} alt="" />}
             {bustPath && <img className="door-character door-character-bust" ref={bustImage} src={bustPath} alt="" decoding="async" />}
-            {state.phase === 'falling' && <>
-              <img className="door-character greed-farewell-father" src={characters.mechanic.portrait} alt="" />
+            {(farewell || (state.phase === 'falling' && state.greed)) && <>
+              {farewell ? <MovingPassenger motion={motion} /> :
+                <img className="door-character greed-farewell-father" src={characters.mechanic.portrait} alt="" />}
               <img className="door-character greed-farewell-daughter" src={characters.yujin.portrait} alt="" />
             </>}
             <img className="door-left" src="/images/backgrounds/ele_front.png" alt="" width={1254} height={1254} />
             <img className="door-right" src="/images/backgrounds/ele_front.png" alt="" width={1254} height={1254} />
           </div>
+          {motion && !farewell && <MovingPassenger motion={motion} />}
           <FloorDisplay state={state} input={input} travelFloor={travelFloor} />
           {active && <div className="floor-keypad">
             {digits.map(digit => (
