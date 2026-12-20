@@ -38,7 +38,7 @@ h3 { font-size: 1rem; }
 p { line-height: 1.7; }
 
 .game-shell { position: relative; isolation: isolate; display: grid; place-items: center; min-height: 100dvh; background: #080808; color: #eee; --ink: #eee; --muted: #aaa; --line: #555; --panel: #252525; --danger: #ffb5b5; }
-.game-shell .cabin-360 { --cabin-front-image: url('/images/backgrounds/ele_front_수정.png'); }
+.game-shell .cabin-360 { --cabin-front-image: url('/images/backgrounds/ele_front.png'); }
 .game-shell[data-looking='true'] { background: transparent; }
 .camera-controls {
   position: absolute; transform: translateX(-50%); width: 12%; pointer-events: auto;
