@@ -11,10 +11,11 @@ export function canConfirmFloor(input: string, destination: Floor | undefined, d
   return !disabled && destination !== undefined && (input === '' || Number(input) === destination)
 }
 
-export function FloorControl({ state, hidden, onDepart, children }: {
+export function FloorControl({ state, hidden, onDepart, onLookAround, children }: {
   state: State
   hidden?: boolean
   onDepart: () => void
+  onLookAround?: () => void
   children?: ReactNode
 }) {
   const [entry, setEntry] = useState({ floor: state.floor, value: '' })
@@ -92,6 +93,7 @@ export function FloorControl({ state, hidden, onDepart, children }: {
               {!canDepart(state) ? '허용 하중 초과' : `${floorLabel} 입력 필요`}
             </p>
           )}
+          {onLookAround && <button className="camera-controls" type="button" onClick={onLookAround}>주변 보기</button>}
         </div>
         <GameHud state={state} />
         {children}

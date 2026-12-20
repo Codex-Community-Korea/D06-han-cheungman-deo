@@ -1,10 +1,16 @@
 import type { Ref } from 'react'
 
-export function Cabin360({ cubeRef }: { cubeRef: Ref<HTMLDivElement> }) {
+export function Cabin360({ cubeRef, returnRef, onReturn }: {
+  cubeRef: Ref<HTMLDivElement>
+  returnRef?: Ref<HTMLButtonElement>
+  onReturn?: () => void
+}) {
   return (
-    <div className="cabin-360" aria-hidden="true">
+    <div className="cabin-360" aria-hidden={!onReturn}>
       <div className="cabin-cube" ref={cubeRef}>
-        <div className="cube-face cube-front" />
+        <div className="cube-face cube-front">
+          {onReturn && <button className="camera-controls" ref={returnRef} type="button" onClick={onReturn}>조작 화면으로 돌아가기</button>}
+        </div>
         <div className="cube-face cube-right" />
         <div className="cube-face cube-back" />
         <div className="cube-face cube-left" />

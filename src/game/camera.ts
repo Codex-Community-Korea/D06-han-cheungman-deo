@@ -18,3 +18,9 @@ export function advanceCamera(current: typeof FRONT_VIEW, target: typeof FRONT_V
   const approach = (from: number, to: number) => Math.abs(to - from) < .1 ? to : from + (to - from) * .224
   return { yaw: approach(current.yaw, target.yaw), pitch: approach(current.pitch, target.pitch) }
 }
+
+export function isNearCameraControl(view: typeof FRONT_VIEW, rect: Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom'>, x: number, y: number, margin: number) {
+  return Math.abs(view.yaw) < 65 && Math.abs(view.pitch) < 65
+    && x >= rect.left - margin && x <= rect.right + margin
+    && y >= rect.top - margin && y <= rect.bottom + margin
+}
