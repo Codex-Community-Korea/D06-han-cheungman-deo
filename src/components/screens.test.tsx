@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, test } from 'vitest'
 import { createInitialState, gameReducer } from '../game/reducer'
 import { Profiles } from './Profiles'
+import { Transit } from './Transit'
 import { Interview } from './Interview'
 import { Boarding } from './Boarding'
 import { CableEvent } from './CableEvent'
@@ -13,13 +14,23 @@ const noop = () => {}
 const state = createInitialState()
 
 test('공개 프로필과 단서가 등장 층에 따라 표시된다', () => {
-  const html = renderToStaticMarkup(<Profiles state={{ ...state, phase: 'profiles' }} onNext={noop} />)
+  const html = renderToStaticMarkup(<Profiles state={{ ...state, phase: 'profiles' }} />)
   expect(html).toContain('지수 · 하린')
-  expect(html).toContain('찢긴 진료 기록')
+  expect(html).not.toContain('찢긴 진료 기록')
   expect(html).not.toContain('박은정')
+  const doctor = renderToStaticMarkup(<Profiles state={{ ...state, floor: 90, phase: 'profiles' }} />)
+  expect(doctor).toContain('찢긴 진료 기록')
+  expect(doctor).not.toContain('지수 · 하린')
+  expect(doctor).toContain('문 열림')
 })
 
-test('세 질문을 사용한 면담 대상은 입력을 잠그고 다른 대상의 질문은 유지한다', () => {
+test('승강기 이동 화면은 출발 층과 도착 층, 닫힌 문 상태를 표시한다', () => {
+  const html = renderToStaticMarkup(<Transit state={{ ...state, phase: 'transit', fromFloor: 100, floor: 90 }} />)
+  expect(html).toContain('B100 → B90')
+  expect(html).toContain('문 닫힘')
+})
+
+test('현재 층 면담 대상만 표시하고 세 질문을 사용하면 입력을 잠근다', () => {
   let interview: State = { ...state, phase: 'interview' }
   for (let index = 0; index < 3; index++) {
     interview = gameReducer(interview, {
@@ -31,17 +42,17 @@ test('세 질문을 사용한 면담 대상은 입력을 잠그고 다른 대상
       requestChat={async () => ({ reply: '답', revealed: false })} />,
   )
   expect(html).toContain('남은 질문 0회')
-  expect(html).toContain('3 / 3회')
+  expect(html).not.toContain('서미란')
   expect(html).toMatch(/<input[^>]*disabled/)
 })
 
 test('탑승 화면에서 대기자와 탑승자가 각각 표시된다', () => {
   const html = renderToStaticMarkup(
-    <Boarding state={{ ...state, phase: 'boarding', aboard: ['doctor'] }} onToggle={noop} onDepart={noop} />,
+    <Boarding state={{ ...state, floor: 90, phase: 'boarding', aboard: ['family'] }} onToggle={noop} onDepart={noop} />,
   )
-  expect(html).toContain('서미란 내리기')
-  expect(html).toContain('지수 · 하린 태우기')
-  expect(html).not.toContain('서미란 태우기')
+  expect(html).toContain('지수 · 하린 내리기')
+  expect(html).toContain('서미란 태우기')
+  expect(html).not.toContain('지수 · 하린 태우기')
 })
 
 test('케이블 손상과 최종 선택은 실제 허용 하중 및 강제 출발을 보여 준다', () => {

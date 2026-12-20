@@ -5,12 +5,12 @@ import { characters } from '../data/characters'
 import { eventText } from '../data/events'
 import { Portrait } from './Portrait'
 
-export function Profiles({ state, onNext }: { state: State; onNext: () => void }) {
+export function Profiles({ state }: { state: State }) {
   const waiting = waitingPassengers(state)
 
   return (
-    <section className="phase-panel">
-      <h2>이번 층 대기자</h2>
+    <section className="phase-panel arrival-panel">
+      <h2>B{state.floor} 도착 · 문 열림</h2>
       <ul className="character-grid">
         {waiting.map(id => (
           <li className="character-card" key={id}>
@@ -25,7 +25,7 @@ export function Profiles({ state, onNext }: { state: State; onNext: () => void }
         ))}
       </ul>
       {waiting.includes('criminal') && <p className="notice">{eventText.criminalWarning}</p>}
-      <div className="actions"><button className="primary" onClick={onNext}>면담 시작</button></div>
+      <div className="door-assembly" aria-hidden="true"><span /><span /></div>
     </section>
   )
 }
