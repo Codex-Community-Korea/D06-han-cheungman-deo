@@ -4,7 +4,7 @@ import type { ChatResponse, Id, State } from '../types'
 import type { ChatClient } from '../ai/client'
 import { fallbackReply } from '../ai/fallback'
 import { interviewTarget, remainingQuestions, waitingPassengers } from '../game/reducer'
-import { characterGreeting, characters } from '../data/characters'
+import { characterOpeningLines, characters } from '../data/characters'
 import { eventText } from '../data/events'
 
 type Props = {
@@ -42,6 +42,7 @@ export function Interview({ state, requestChat, onAnswer, onNext, preview }: Pro
       const answer = await requestChat({
         characterId: active,
         messages: [...state.chats[active], { role: 'user', content }],
+        ...(active === 'yujin' ? { fatherAboard: state.aboard.includes('mechanic') } : {}),
       })
       if (typeof answer.reply !== 'string' || !answer.reply.trim() || typeof answer.revealed !== 'boolean') {
         throw new Error('Invalid chat response')
@@ -69,7 +70,9 @@ export function Interview({ state, requestChat, onAnswer, onNext, preview }: Pro
           {preview && <p className="dialogue-clue">임시 응답 사용 중</p>}
           {active === 'criminal' && <p className="notice">{eventText.criminalWarning}</p>}
           <div className="dialogue-log" ref={log} role="log" aria-label="대화 기록">
-            <p className="message character-message">{characterGreeting(state, active)}</p>
+            {characterOpeningLines(state, active).map((line, index) => (
+              <p key={index} className="message character-message"><small>{line.speaker}</small>{line.text}</p>
+            ))}
             {state.chats[active].map((message, index) => (
               <p key={index} className={`message ${message.role === 'user' ? 'user-message' : 'character-message'}`}>
                 <small>{message.role === 'user' ? '운전자' : characters[active].name}</small>

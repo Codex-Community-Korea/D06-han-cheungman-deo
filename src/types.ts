@@ -35,6 +35,7 @@ export type Action =
 export type ChatRequest = {
   characterId: Id
   messages: Message[]
+  fatherAboard?: boolean
 }
 
 export type ChatResponse = {

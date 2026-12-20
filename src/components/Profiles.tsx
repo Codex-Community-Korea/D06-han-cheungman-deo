@@ -1,7 +1,7 @@
 import type { State } from '../types'
 import { waitingPassengers } from '../game/reducer'
 import { weights } from '../game/roster'
-import { characterGreeting, characters } from '../data/characters'
+import { characterOpeningLines, characters } from '../data/characters'
 import { eventText } from '../data/events'
 import { Portrait } from './Portrait'
 
@@ -20,7 +20,7 @@ export function Profiles({ state }: { state: State }) {
               <p className="muted">{characters[id].role} · {weights[id]} kg</p>
               <p>{characters[id].introduction}</p>
               <p>{characters[id].clue}</p>
-              <blockquote>“{characterGreeting(state, id)}”</blockquote>
+              {characterOpeningLines(state, id).map((line, index) => <blockquote key={index}>{line.speaker} “{line.text}”</blockquote>)}
             </div>
           </li>
         ))}

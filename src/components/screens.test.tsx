@@ -45,8 +45,52 @@ test('강유진 면담에서 새 소개와 상반신 에셋, 상황별 첫마디
   )
   expect(html).toContain('강유진')
   expect(html).toContain('아빠, 그 머리끈')
+  expect(html).toContain('네가 찾을까 봐.')
   expect(html).toContain('/images/characters/yujin-bust.png')
   expect(html).not.toContain('elder-bust.png')
+})
+
+test('B20에서 두식과 유진을 함께 태웠을 때 재회 대사를 표시한다', () => {
+  const b20: State = { ...state, floor: 20, phase: 'boarding', aboard: ['mechanic', 'yujin', 'elder'] }
+  const reunited = renderToStaticMarkup(<Boarding state={b20} onToggle={noop} />)
+  expect(reunited).toContain('올라가면 왜 그날 문을 닫았는지 얘기해 줘.')
+  expect(reunited).toContain('이번엔 내가 말하마.')
+  expect(reunited).not.toContain('도면을 접어')
+  const waiting = renderToStaticMarkup(<Boarding state={{ ...b20, aboard: ['mechanic', 'elder'] }} onToggle={noop} />)
+  expect(waiting).not.toContain('올라가면 왜 그날 문을 닫았는지')
+})
+
+test('만수의 도면 하차 대사는 만수를 남기는 현재 정차층에서만 표시한다', () => {
+  const b20: State = { ...state, floor: 20, phase: 'boarding', aboard: ['family'] }
+  const leaving = renderToStaticMarkup(<Boarding state={b20} onToggle={noop} />)
+  expect(leaving).toContain('도면을 접어 자기 손에 쥔 채 남는다')
+  const previous = renderToStaticMarkup(<FinalChoice state={{ ...b20, floor: 10, phase: 'final', left: ['elder'] }} onToggle={noop} onDepart={noop} />)
+  expect(previous).not.toContain('도면을 접어')
+
+  const b10: State = { ...state, floor: 10, phase: 'boarding', aboard: ['family', 'elder'] }
+  const removed = gameReducer(b10, { type: 'toggle', id: 'elder' })
+  const final = gameReducer(removed, { type: 'depart', ambushRoll: 1 })
+  const farewell = renderToStaticMarkup(<FinalChoice state={final} onToggle={noop} onDepart={noop} />)
+  expect(farewell).toContain('도면을 접어 자기 손에 쥔 채 남는다')
+  const departed = gameReducer(final, { type: 'depart', ambushRoll: 1 })
+  expect(departed.disembarked).toEqual([])
+  expect(departed.left).toContain('elder')
+  expect(departed.aboard).not.toContain('elder')
+})
+
+test('무사 도착 엔딩에서 하린과 무혁의 동행 여부에 따라 치료제 전달이 달라진다', () => {
+  const ending: State = { ...state, floor: 1, phase: 'ending', aboard: ['family', 'criminal', 'doctor'] }
+  const treated = renderToStaticMarkup(<Ending state={ending} onRestart={noop} />)
+  expect(treated).toContain('마지막 치료제를 꺼내 지수에게 건넸다')
+  expect(treated).toContain('하린의 마지막 치료를 마쳤다')
+  const medicine = renderToStaticMarkup(<Ending state={{ ...ending, aboard: ['family', 'criminal'] }} onRestart={noop} />)
+  expect(medicine).toContain('마지막 치료제를 꺼내 지수에게 건넸다')
+  expect(medicine).toContain('치료할 의사를 찾아야 한다')
+  const lost = renderToStaticMarkup(<Ending state={{ ...ending, aboard: ['family', 'doctor'] }} onRestart={noop} />)
+  expect(lost).toContain('마지막 치료제는 지상에 도착하지 못했다')
+  expect(lost).not.toContain('지수에게 건넸다')
+  const crash = renderToStaticMarkup(<Ending state={{ ...ending, floor: 10, durability: 15 }} onRestart={noop} />)
+  expect(crash).not.toContain('지수에게 건넸다')
 })
 
 test('승강기 이동 화면은 출발 층과 도착 층, 닫힌 문 상태를 표시한다', () => {

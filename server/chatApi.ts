@@ -23,7 +23,11 @@ export function parseChatRequest(value: unknown): ChatRequest | null {
     if (!content || content.length > (role === 'user' ? 100 : 500)) return null
     messages.push({ role, content })
   }
-  return { characterId: value.characterId as Id, messages }
+  if ('fatherAboard' in value && (value.characterId !== 'yujin' || typeof value.fatherAboard !== 'boolean')) return null
+  return {
+    characterId: value.characterId as Id, messages,
+    ...('fatherAboard' in value && typeof value.fatherAboard === 'boolean' ? { fatherAboard: value.fatherAboard } : {}),
+  }
 }
 
 async function readBody(request: IncomingMessage): Promise<unknown> {
@@ -43,6 +47,11 @@ export async function generateChat(
   apiKey: string,
   model: string,
 ): Promise<ChatResponse> {
+  const fatherContext = request.characterId === 'yujin' && request.fatherAboard !== undefined
+    ? `\n현재 상황: ${request.fatherAboard
+      ? '아버지는 승강기에 타 있다. 재회한 상황을 기억하고 반말로 아버지에게 말할 수 있다.'
+      : '아버지는 승강기에 타고 있지 않다. 어느 층에 남았는지 단정하지 않는다.'}`
+    : ''
   const response = await fetch('https://api.openai.com/v1/responses', {
     method: 'POST',
     headers: {
@@ -53,7 +62,7 @@ export async function generateChat(
     body: JSON.stringify({
       model,
       ...(model === DEFAULT_MODEL ? { reasoning: { effort: 'none' } } : {}),
-      instructions: `${commonPrompt}\n\n${prompts[request.characterId]}`,
+      instructions: `${commonPrompt}\n\n${prompts[request.characterId]}${fatherContext}`,
       input: request.messages,
       store: false,
       max_output_tokens: 250,
