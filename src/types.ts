@@ -1,5 +1,5 @@
 export type Phase = 'title' | 'profiles' | 'interview' | 'boarding' | 'cable' | 'final' | 'ending'
-export type Floor = 100 | 75 | 50 | 25
+export type Floor = 100 | 75 | 50 | 25 | 1
 export type Id = 'family' | 'doctor' | 'mechanic' | 'elder' | 'mother' | 'criminal'
 
 export type Message = {
@@ -22,7 +22,7 @@ export type Action =
   | { type: 'next' }
   | { type: 'toggle'; id: Id }
   | { type: 'asked'; characterId: Id; question: string; reply: string; revealed: boolean }
-  | { type: 'depart' }
+  | { type: 'depart'; ambushRoll: number; force?: boolean }
   | { type: 'restart' }
 
 export type ChatRequest = {

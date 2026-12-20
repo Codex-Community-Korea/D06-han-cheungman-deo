@@ -20,3 +20,14 @@ main {
 h1, p {
   margin: 0.5rem;
 }
+
+button, input {
+  font: inherit;
+  margin: 0.25rem;
+  padding: 0.5rem 0.75rem;
+}
+
+section {
+  max-width: 720px;
+  padding: 1rem;
+}
