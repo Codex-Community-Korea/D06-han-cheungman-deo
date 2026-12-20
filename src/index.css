@@ -40,7 +40,17 @@ p { line-height: 1.7; }
 .game-shell { position: relative; isolation: isolate; display: grid; place-items: center; min-height: 100dvh; background: #080808; color: #eee; --ink: #eee; --muted: #aaa; --line: #555; --panel: #252525; --danger: #ffb5b5; }
 .game-shell .cabin-360 { --cabin-front-image: url('/images/backgrounds/ele_front.png'); }
 .game-shell[data-looking='true'] { background: transparent; }
-.camera-controls { position: absolute; transform: translateX(-50%); white-space: nowrap; pointer-events: auto; font-size: clamp(.7rem, 1.2vw, 1rem); }
+.camera-controls {
+  position: absolute; transform: translateX(-50%); width: 12%; pointer-events: auto;
+  padding: .48em .35em; border: 2px solid #292725; border-radius: 5px;
+  color: #e2d8c9; font-size: clamp(.68rem, 1vw, .95rem); font-weight: 600; line-height: 1.25;
+  background: linear-gradient(155deg, #6a6259, #4a453f 45%, #393530 80%);
+  box-shadow: inset 1px 1px 2px #b1a69b80, inset -2px -2px 3px #141310bb, 0 2px 4px #000b;
+  text-shadow: 0 1px 2px #151412;
+}
+.camera-controls:hover:not(:disabled) { background: linear-gradient(155deg, #776e64, #4e4942 45%, #3f3a34 80%); border-color: #35312d; }
+.camera-controls:active:not(:disabled) { box-shadow: inset 1px 2px 4px #161410, 0 1px 2px #0009; }
+.camera-controls:focus-visible { outline-color: #d6cdc0; }
 .floor-camera .camera-controls { left: 76%; top: 76%; }
 .cube-front .camera-controls { left: 80%; top: 66%; backface-visibility: hidden; }
 .terminal[hidden] { display: none; }
@@ -224,8 +234,8 @@ meter::-moz-meter-bar { background: #d9a561; }
 .game-overlay .passenger-list li { background: #242424; border-color: #555; }
 .game-overlay .event-panel { min-height: 0; align-content: start; }
 .game-overlay .notice { margin: .3rem 0; background: #2b2020; border-color: #755555; }
-.game-overlay button, .camera-controls { color: #eee; background: #333; border-color: #777; }
-.game-overlay button:hover:not(:disabled), .camera-controls:hover:not(:disabled) { background: #555; border-color: #ccc; }
+.game-overlay button { color: #eee; background: #333; border-color: #777; }
+.game-overlay button:hover:not(:disabled) { background: #555; border-color: #ccc; }
 .game-overlay input { background: #191919; border-color: #555; color: #eee; }
 .game-overlay input::placeholder { color: #aaa; }
 .game-overlay button:focus-visible, .game-overlay input:focus-visible, .floor-keypad button:focus-visible { outline-color: white; }

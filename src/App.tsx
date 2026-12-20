@@ -14,7 +14,7 @@ import { FinalChoice } from './components/FinalChoice'
 import { Ending } from './components/Ending'
 import { Cabin360 } from './components/Cabin360'
 import { FloorControl } from './components/FloorControl'
-import { advanceCamera, cameraViewAt, canLookAround, FRONT_VIEW, isNearCameraControl } from './game/camera'
+import { advanceCamera, cameraViewAt, canLookAround, FRONT_VIEW } from './game/camera'
 
 export default function App({ requestChat = previewChat, cameraPreview = false }: {
   requestChat?: ChatClient
@@ -24,7 +24,6 @@ export default function App({ requestChat = previewChat, cameraPreview = false }
   const [looking, setLooking] = useState(false)
   const [exited, setExited] = useState(false)
   const cube = useRef<HTMLDivElement>(null)
-  const returnControl = useRef<HTMLButtonElement>(null)
   const currentView = useRef(FRONT_VIEW)
   const targetView = useRef(FRONT_VIEW)
   const frame = useRef<number | null>(null)
@@ -83,16 +82,6 @@ export default function App({ requestChat = previewChat, cameraPreview = false }
 
   function handlePointerMove(event: PointerEvent<HTMLElement>) {
     if (!canLook || (!looking && !cameraPreview) || event.pointerType !== 'mouse') return
-    const control = returnControl.current
-    if (control && (event.target === control || isNearCameraControl(
-      currentView.current, control.getBoundingClientRect(), event.clientX, event.clientY,
-      Math.min(window.innerWidth, window.innerHeight) * .12,
-    ))) {
-      if (frame.current !== null) cancelAnimationFrame(frame.current)
-      frame.current = null
-      targetView.current = currentView.current
-      return
-    }
     targetView.current = cameraViewAt(event.clientX, event.clientY, window.innerWidth, window.innerHeight)
     if (frame.current === null) frame.current = requestAnimationFrame(animateView)
   }
@@ -108,7 +97,7 @@ export default function App({ requestChat = previewChat, cameraPreview = false }
   return (
     <main className="game-shell" data-phase={cameraPreview ? 'camera-preview' : state.phase} data-looking={looking || cameraPreview}
       onPointerMove={handlePointerMove}>
-      {(looking || cameraPreview) && <Cabin360 cubeRef={cube} returnRef={returnControl}
+      {(looking || cameraPreview) && <Cabin360 cubeRef={cube}
         onReturn={cameraPreview ? undefined : () => { resetView(); setLooking(false) }} />}
       {!cameraPreview && (
         <FloorControl state={state} hidden={looking} onDepart={() => depart()}
