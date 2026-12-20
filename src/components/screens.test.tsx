@@ -49,13 +49,11 @@ test('현재 층 면담 대상만 표시하고 세 질문을 사용하면 입력
 
 test('탑승 화면에서 대기자와 탑승자가 각각 표시된다', () => {
   const html = renderToStaticMarkup(
-    <Boarding state={{ ...state, floor: 90, phase: 'boarding', aboard: ['family'] }} onToggle={noop} onDepart={noop} />,
+    <Boarding state={{ ...state, floor: 90, phase: 'boarding', aboard: ['family'] }} onToggle={noop} />,
   )
   expect(html).toContain('지수 · 하린 내리기')
   expect(html).toContain('서미란 태우기')
   expect(html).not.toContain('지수 · 하린 태우기')
-  expect(html).toContain('B80')
-  expect(html).toContain('OK 출발')
 })
 
 test('숫자 조작판은 다음 층만 확인하며 과적 상태에서는 출발을 막는다', () => {
@@ -63,10 +61,17 @@ test('숫자 조작판은 다음 층만 확인하며 과적 상태에서는 출�
   expect(canConfirmFloor('90', 90, false)).toBe(true)
   expect(canConfirmFloor('75', 90, false)).toBe(false)
   expect(canConfirmFloor('90', 90, true)).toBe(false)
-  const html = renderToStaticMarkup(<FloorControl floor={100} disabled onDepart={noop} />)
+  const html = renderToStaticMarkup(<FloorControl state={{ ...state, phase: 'boarding', durability: 15, aboard: ['family', 'doctor'] }} onDepart={noop} />)
   expect(html).toContain('/images/ui/elevator-panel.png')
   expect(html).toContain('B90')
   expect(html).toMatch(/aria-label="OK 출발" disabled/)
+})
+
+test('도착 직후 원본 승강기 전체 화면을 사용하고 면담 중 출발 버튼을 숨긴다', () => {
+  const html = renderToStaticMarkup(<FloorControl state={{ ...state, phase: 'profiles' }} onDepart={noop} />)
+  expect(html).toContain('/images/ui/elevator-panel.png')
+  expect(html).toContain('data-doors-open="true"')
+  expect(html).not.toContain('OK 출발')
 })
 
 test('케이블 손상과 최종 선택은 실제 허용 하중 및 강제 출발을 보여 준다', () => {

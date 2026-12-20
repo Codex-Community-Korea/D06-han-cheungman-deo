@@ -3,9 +3,6 @@ import type { PointerEvent } from 'react'
 import type { ChatResponse, Id } from './types'
 import { createInitialState, gameReducer } from './game/reducer'
 import { Title } from './components/Title'
-import { GameHud } from './components/GameHud'
-import { Profiles } from './components/Profiles'
-import { Transit } from './components/Transit'
 import { Interview } from './components/Interview'
 import type { ChatClient } from './ai/client'
 import { previewChat } from './ai/fallback'
@@ -15,6 +12,7 @@ import { CableEvent } from './components/CableEvent'
 import { FinalChoice } from './components/FinalChoice'
 import { Ending } from './components/Ending'
 import { Cabin360 } from './components/Cabin360'
+import { FloorControl } from './components/FloorControl'
 import { advanceCamera, cameraViewAt, canLookAround, FRONT_VIEW } from './game/camera'
 
 export default function App({ requestChat = previewChat, cameraPreview = false }: {
@@ -82,7 +80,7 @@ export default function App({ requestChat = previewChat, cameraPreview = false }
   })
 
   function handlePointerMove(event: PointerEvent<HTMLElement>) {
-    if (!canLook || event.pointerType !== 'mouse') return
+    if (!canLook || (!looking && !cameraPreview) || event.pointerType !== 'mouse') return
     targetView.current = cameraViewAt(event.clientX, event.clientY, window.innerWidth, window.innerHeight)
     if (frame.current === null) frame.current = requestAnimationFrame(animateView)
   }
@@ -106,21 +104,18 @@ export default function App({ requestChat = previewChat, cameraPreview = false }
           </button>
         </div>
       )}
-      <div className="terminal" hidden={looking || cameraPreview}>
-        {state.phase !== 'title' && (
-          <>
-            <GameHud state={state} />
-            {state.phase !== 'transit' && state.floor === 50 && state.ambushed && <p className="notice" role="alert">{eventText.ambush}</p>}
-            {state.phase === 'transit' && <Transit state={state} />}
-            {state.phase === 'profiles' && <Profiles state={state} />}
+      {!cameraPreview && (
+        <FloorControl state={state} hidden={looking} onDepart={() => depart()}>
+          {state.phase !== 'profiles' && state.phase !== 'transit' && <div className="game-overlay">
+            {state.floor === 50 && state.ambushed && <p className="notice" role="alert">{eventText.ambush}</p>}
             {state.phase === 'interview' && <Interview state={state} requestChat={requestChat} onAnswer={answer} onNext={next} preview={requestChat === previewChat} />}
-            {state.phase === 'boarding' && <Boarding state={state} onToggle={toggle} onDepart={() => depart()} />}
+            {state.phase === 'boarding' && <Boarding state={state} onToggle={toggle} />}
             {state.phase === 'cable' && <CableEvent state={state} onNext={next} />}
             {state.phase === 'final' && <FinalChoice state={state} onToggle={toggle} onDepart={depart} />}
             {state.phase === 'ending' && <Ending state={state} onRestart={() => dispatch({ type: 'restart' })} />}
-          </>
-        )}
-      </div>
+          </div>}
+        </FloorControl>
+      )}
     </main>
   )
 }

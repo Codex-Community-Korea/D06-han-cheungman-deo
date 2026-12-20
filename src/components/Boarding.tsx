@@ -3,12 +3,10 @@ import { waitingPassengers } from '../game/reducer'
 import { canDepart } from '../game/load'
 import { weights } from '../game/roster'
 import { characters } from '../data/characters'
-import { FloorControl } from './FloorControl'
 
 type Props = {
   state: State
   onToggle: (id: Id) => void
-  onDepart: () => void
 }
 
 export function PassengerList({ ids, aboard, onToggle }: {
@@ -36,7 +34,7 @@ export function LeftPassengers({ state }: { state: State }) {
   return state.left.length > 0 && <p className="muted">남겨진 사람 · {state.left.map(id => characters[id].name).join(', ')}</p>
 }
 
-export function Boarding({ state, onToggle, onDepart }: Props) {
+export function Boarding({ state, onToggle }: Props) {
   return (
     <section className="phase-panel">
       <h2>탑승 선택</h2>
@@ -47,9 +45,6 @@ export function Boarding({ state, onToggle, onDepart }: Props) {
       </div>
       <LeftPassengers state={state} />
       {!canDepart(state) && <p className="notice" role="alert">허용 하중 초과. 탑승자를 내려야 합니다.</p>}
-      <div className="actions">
-        <FloorControl floor={state.floor} disabled={!canDepart(state)} onDepart={onDepart} />
-      </div>
     </section>
   )
 }

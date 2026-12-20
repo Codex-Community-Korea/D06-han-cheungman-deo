@@ -60,7 +60,7 @@ export function Interview({ state, requestChat, onAnswer, onNext, preview }: Pro
         <div className="interview-terminal">
           {active === 'criminal' && <p className="notice">{eventText.criminalWarning}</p>}
           <div className="interview-profile">
-            <Portrait id={active} />
+            {characters[active].portrait && <Portrait id={active} />}
             <div><h3>{characters[active].name}</h3><p className="muted">{characters[active].clue}</p></div>
           </div>
           <div className="dialogue" role="log" aria-label="대화 기록">

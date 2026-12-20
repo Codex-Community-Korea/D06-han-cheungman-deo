@@ -1,45 +1,63 @@
 import { useState } from 'react'
-import type { Floor } from '../types'
+import type { ReactNode } from 'react'
+import type { Floor, State } from '../types'
 import { nextFloor } from '../game/roster'
+import { canDepart, capacity, currentLoad } from '../game/load'
 
 export function canConfirmFloor(input: string, destination: Floor | undefined, disabled: boolean): boolean {
   return !disabled && destination !== undefined && (input === '' || Number(input) === destination)
 }
 
-export function FloorControl({ floor, disabled, onDepart }: {
-  floor: Floor
-  disabled: boolean
+export function FloorControl({ state, hidden, onDepart, children }: {
+  state: State
+  hidden?: boolean
   onDepart: () => void
+  children?: ReactNode
 }) {
-  const [input, setInput] = useState('')
-  const destination = nextFloor(floor)
-  if (destination === undefined) return null
-  const label = destination === 1 ? '1F' : `B${destination}`
-  const valid = canConfirmFloor(input, destination, disabled)
+  const [entry, setEntry] = useState({ floor: state.floor, value: '' })
+  const input = entry.floor === state.floor ? entry.value : ''
+  const destination = nextFloor(state.floor)
+  const active = state.phase === 'boarding' || state.phase === 'final'
+  const open = state.phase === 'profiles' || state.phase === 'interview' || state.phase === 'boarding'
+  const valid = canConfirmFloor(input, destination, !active || !canDepart(state))
+  const label = (active && destination !== undefined ? destination : state.floor)
+  const floorLabel = label === 1 ? '1F' : `B${label}`
   const digits = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
+  const digitInput = (digit: string) => setEntry(previous => ({
+    floor: state.floor, value: ((previous.floor === state.floor ? previous.value : '') + digit).slice(0, 3),
+  }))
 
   return (
-    <section className="floor-control" aria-label="승강기 층 조작판">
-      <div className="floor-control-scene">
+    <section className="floor-control" hidden={hidden} aria-label="승강기 운전실">
+      <div className="floor-control-scene" data-doors-open={open}>
         <img src="/images/ui/elevator-panel.png" alt="승강기 문과 숫자 조작판" width={1670} height={942} />
-        <div className="floor-control-display" aria-label="다음 정차층">
-          <strong>{label}</strong>
+        <div className="doorway" aria-hidden="true">
+          <img className="door-left" src="/images/ui/elevator-panel.png" alt="" width={1670} height={942} />
+          <img className="door-right" src="/images/ui/elevator-panel.png" alt="" width={1670} height={942} />
+        </div>
+        <div className="floor-control-display" aria-label={active ? '다음 정차층' : '현재 층'}>
+          <strong>{floorLabel}</strong>
+          <small>{currentLoad(state)} / {capacity(state)} kg</small>
+          <small>내구도 {state.durability}%</small>
         </div>
         <div className="floor-control-input" aria-live="polite" aria-label="입력한 층">
-          {input || destination}
+          {active ? input || destination : state.phase === 'transit' ? '이동 중' : ''}
         </div>
-        <div className="floor-keypad">
+        {active && <div className="floor-keypad">
           {digits.map(digit => (
-            <button key={digit} type="button" aria-label={digit} onClick={() => setInput(previous => (previous + digit).slice(0, 3))} />
+            <button key={digit} type="button" aria-label={digit} onClick={() => digitInput(digit)} />
           ))}
-          <button type="button" aria-label="층 입력 지우기" onClick={() => setInput('')} />
-          <button type="button" aria-label="0" onClick={() => setInput(previous => (previous + '0').slice(0, 3))} />
+          <button type="button" aria-label="층 입력 지우기" onClick={() => setEntry({ floor: state.floor, value: '' })} />
+          <button type="button" aria-label="0" onClick={() => digitInput('0')} />
           <button className="floor-confirm" type="button" aria-label="OK 출발" disabled={!valid} onClick={onDepart} />
-        </div>
+        </div>}
+        {active && !valid && (
+          <p className="floor-control-status" role="alert">
+            {!canDepart(state) ? '허용 하중 초과' : `${floorLabel} 입력 필요`}
+          </p>
+        )}
+        {children}
       </div>
-      <p className="muted" aria-live="polite">
-        {disabled ? '허용 하중 초과' : !valid ? `${label}을 입력하세요.` : 'OK를 누르면 다음 층으로 출발합니다.'}
-      </p>
     </section>
   )
 }
