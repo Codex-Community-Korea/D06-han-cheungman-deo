@@ -3,6 +3,8 @@ import type { ReactNode } from 'react'
 import type { Floor, State } from '../types'
 import { nextFloor } from '../game/roster'
 import { canDepart, capacity, currentLoad } from '../game/load'
+import { waitingPassengers } from '../game/reducer'
+import { characters } from '../data/characters'
 
 export function canConfirmFloor(input: string, destination: Floor | undefined, disabled: boolean): boolean {
   return !disabled && destination !== undefined && (input === '' || Number(input) === destination)
@@ -19,6 +21,9 @@ export function FloorControl({ state, hidden, onDepart, children }: {
   const destination = nextFloor(state.floor)
   const active = state.phase === 'boarding' || state.phase === 'final'
   const open = state.phase === 'profiles' || state.phase === 'interview' || state.phase === 'boarding'
+  const focus = state.phase === 'interview'
+  const activeCharacter = open ? waitingPassengers(state)[0] : undefined
+  const character = activeCharacter ? characters[activeCharacter] : undefined
   const valid = canConfirmFloor(input, destination, !active || !canDepart(state))
   const label = (active && destination !== undefined ? destination : state.floor)
   const floorLabel = label === 1 ? '1F' : `B${label}`
@@ -29,33 +34,36 @@ export function FloorControl({ state, hidden, onDepart, children }: {
 
   return (
     <section className="floor-control" hidden={hidden} aria-label="승강기 운전실">
-      <div className="floor-control-scene" data-doors-open={open}>
-        <img src="/images/ui/elevator-panel.png" alt="승강기 문과 숫자 조작판" width={1670} height={942} />
-        <div className="doorway" aria-hidden="true">
-          <img className="door-left" src="/images/ui/elevator-panel.png" alt="" width={1670} height={942} />
-          <img className="door-right" src="/images/ui/elevator-panel.png" alt="" width={1670} height={942} />
+      <div className="floor-control-scene" data-doors-open={open} data-focus={focus}>
+        <div className="floor-camera">
+          <img className="elevator-art" src="/images/ui/elevator-panel.png" alt="승강기 문과 숫자 조작판" width={1670} height={942} />
+          <div className="doorway" aria-hidden="true">
+            {character?.portrait && <img className="door-character" src={character.portrait} alt="" />}
+            <img className="door-left" src="/images/ui/elevator-panel.png" alt="" width={1670} height={942} />
+            <img className="door-right" src="/images/ui/elevator-panel.png" alt="" width={1670} height={942} />
+          </div>
+          <div className="floor-control-display" aria-label={active ? '다음 정차층' : '현재 층'}>
+            <strong>{floorLabel}</strong>
+            <small>{currentLoad(state)} / {capacity(state)} kg</small>
+            <small>내구도 {state.durability}%</small>
+          </div>
+          <div className="floor-control-input" aria-live="polite" aria-label="입력한 층">
+            {active ? input || destination : state.phase === 'transit' ? '이동 중' : ''}
+          </div>
+          {active && <div className="floor-keypad">
+            {digits.map(digit => (
+              <button key={digit} type="button" aria-label={digit} onClick={() => digitInput(digit)} />
+            ))}
+            <button type="button" aria-label="층 입력 지우기" onClick={() => setEntry({ floor: state.floor, value: '' })} />
+            <button type="button" aria-label="0" onClick={() => digitInput('0')} />
+            <button className="floor-confirm" type="button" aria-label="OK 출발" disabled={!valid} onClick={onDepart} />
+          </div>}
+          {active && !valid && (
+            <p className="floor-control-status" role="alert">
+              {!canDepart(state) ? '허용 하중 초과' : `${floorLabel} 입력 필요`}
+            </p>
+          )}
         </div>
-        <div className="floor-control-display" aria-label={active ? '다음 정차층' : '현재 층'}>
-          <strong>{floorLabel}</strong>
-          <small>{currentLoad(state)} / {capacity(state)} kg</small>
-          <small>내구도 {state.durability}%</small>
-        </div>
-        <div className="floor-control-input" aria-live="polite" aria-label="입력한 층">
-          {active ? input || destination : state.phase === 'transit' ? '이동 중' : ''}
-        </div>
-        {active && <div className="floor-keypad">
-          {digits.map(digit => (
-            <button key={digit} type="button" aria-label={digit} onClick={() => digitInput(digit)} />
-          ))}
-          <button type="button" aria-label="층 입력 지우기" onClick={() => setEntry({ floor: state.floor, value: '' })} />
-          <button type="button" aria-label="0" onClick={() => digitInput('0')} />
-          <button className="floor-confirm" type="button" aria-label="OK 출발" disabled={!valid} onClick={onDepart} />
-        </div>}
-        {active && !valid && (
-          <p className="floor-control-status" role="alert">
-            {!canDepart(state) ? '허용 하중 초과' : `${floorLabel} 입력 필요`}
-          </p>
-        )}
         {children}
       </div>
     </section>

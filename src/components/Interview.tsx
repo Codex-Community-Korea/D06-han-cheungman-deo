@@ -6,7 +6,6 @@ import { fallbackReply } from '../ai/fallback'
 import { remainingQuestions, waitingPassengers } from '../game/reducer'
 import { characters } from '../data/characters'
 import { eventText } from '../data/events'
-import { Portrait } from './Portrait'
 
 type Props = {
   state: State
@@ -60,7 +59,6 @@ export function Interview({ state, requestChat, onAnswer, onNext, preview }: Pro
         <div className="interview-terminal">
           {active === 'criminal' && <p className="notice">{eventText.criminalWarning}</p>}
           <div className="interview-profile">
-            {characters[active].portrait && <Portrait id={active} />}
             <div><h3>{characters[active].name}</h3><p className="muted">{characters[active].clue}</p></div>
           </div>
           <div className="dialogue" role="log" aria-label="대화 기록">

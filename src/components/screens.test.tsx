@@ -71,7 +71,15 @@ test('도착 직후 원본 승강기 전체 화면을 사용하고 면담 중 �
   const html = renderToStaticMarkup(<FloorControl state={{ ...state, phase: 'profiles' }} onDepart={noop} />)
   expect(html).toContain('/images/ui/elevator-panel.png')
   expect(html).toContain('data-doors-open="true"')
+  expect(html).toContain('data-focus="false"')
   expect(html).not.toContain('OK 출발')
+})
+
+test('면담 단계에서만 캐릭터 집중 연출을 활성화한다', () => {
+  const interview = renderToStaticMarkup(<FloorControl state={{ ...state, phase: 'interview' }} onDepart={noop} />)
+  const boarding = renderToStaticMarkup(<FloorControl state={{ ...state, phase: 'boarding' }} onDepart={noop} />)
+  expect(interview).toContain('data-focus="true"')
+  expect(boarding).toContain('data-focus="false"')
 })
 
 test('케이블 손상과 최종 선택은 실제 허용 하중 및 강제 출발을 보여 준다', () => {
