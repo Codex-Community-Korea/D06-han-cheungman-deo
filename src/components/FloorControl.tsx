@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import type { Floor, State } from '../types'
-import { nextFloor } from '../game/roster'
+import { floorBackground, nextFloor } from '../game/roster'
 import { canDepart } from '../game/load'
 import { waitingPassengers } from '../game/reducer'
 import { characters } from '../data/characters'
@@ -45,7 +45,7 @@ export function FloorControl({ state, input, travelFloor, onInput, hidden, onDep
   const preparingFinal = state.phase === 'boarding' && state.floor === 10
   const valid = canConfirmFloor(input, destination, !active || (!preparingFinal && !canDepart(state)))
   const backgroundFloor = state.phase === 'transit' || state.phase === 'cable' ? state.fromFloor ?? state.floor : state.floor
-  const background = `/images/backgrounds/${backgroundFloor === 1 ? '1층' : `B${backgroundFloor}`}.png`
+  const background = floorBackground(backgroundFloor)
   const digits = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
   const digitInput = (digit: string) => onInput((input + digit).slice(0, 3))
 
@@ -63,7 +63,7 @@ export function FloorControl({ state, input, travelFloor, onInput, hidden, onDep
   return (
     <section className="floor-control" hidden={hidden} aria-label="승강기 운전실">
       <div className="floor-control-scene" data-doors-open={open} data-focus={focus} data-bust-visible={showBust}>
-        <div className="floor-camera">
+        <div className="floor-camera" style={state.phase === 'transit' ? { '--shaft-wall': `url('${background}')` } as CSSProperties : undefined}>
           <img className="floor-background" src={background} alt="" width={1672} height={941} />
           {state.phase === 'transit' && <div className="travel-shaft" aria-hidden="true" />}
           <img className="elevator-art" src="/images/backgrounds/ele_front.png" alt="승강기 문과 숫자 조작판" width={1254} height={1254} />

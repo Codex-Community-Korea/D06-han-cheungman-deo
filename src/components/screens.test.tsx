@@ -113,6 +113,17 @@ test('조작 화면과 주변 보기에서 같은 층수와 입력값을 메인 
   expect(arrived).toContain('B80.png')
 })
 
+test('모든 층의 이동 효과는 출발층의 실제 배경 이미지를 사용한다', () => {
+  for (let index = 0; index < floors.length - 1; index++) {
+    const moving: State = { ...state, phase: 'transit', fromFloor: floors[index], floor: floors[index + 1] }
+    const control = renderToStaticMarkup(<FloorControl state={moving} input="" onInput={noop} onDepart={noop} />)
+    const cabin = renderToStaticMarkup(<Cabin360 cubeRef={null} state={moving} input="" />)
+    for (const html of [control, cabin]) {
+      expect(html).toContain(`--shaft-wall:url(&#x27;/images/backgrounds/B${floors[index]}.png&#x27;)`)
+    }
+  }
+})
+
 test('도착 직후 원본 승강기 전체 화면을 사용하고 면담 중 출발 버튼을 숨긴다', () => {
   const html = renderToStaticMarkup(<FloorControl input="" onInput={noop} state={{ ...state, floor: 80, phase: 'profiles' }} onDepart={noop} />)
   expect(html).toContain('/images/backgrounds/ele_front.png')

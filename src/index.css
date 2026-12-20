@@ -161,12 +161,8 @@ meter::-moz-meter-bar { background: #d9a561; }
 .floor-control-scene img { display: block; width: 100%; height: auto; }
 .floor-control-scene .floor-background, .floor-control-scene .door-background { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 [data-phase='transit'] .floor-camera, [data-phase='transit'] .cabin-360 { translate: var(--travel-x, 0px) var(--travel-y, 0px); scale: 1.008; }
-[data-phase='transit'] {
-  --shaft-wall: url('/images/backgrounds/ele_back.png');
-  --shaft-shade: linear-gradient(#08090a75, #08090a75);
-}
-.travel-shaft { position: absolute; inset: 0; opacity: var(--travel-shaft-opacity); background: var(--shaft-shade), var(--shaft-wall) center var(--travel-shaft-y) / 42% auto repeat; }
-[data-phase='transit'] .cube-front { background: var(--cabin-front-image) center / 100% 100% no-repeat, var(--shaft-shade), var(--shaft-wall) center var(--travel-shaft-y) / 70% auto repeat; }
+.travel-shaft { position: absolute; inset: 0; opacity: var(--travel-shaft-opacity); background: var(--shaft-wall) center var(--travel-shaft-y) / 100% auto repeat-y; }
+[data-phase='transit'] .cube-front { background: var(--cabin-front-image) center / 100% 100% no-repeat, var(--shaft-wall) center var(--travel-shaft-y) / auto 100% repeat-y; }
 /* 정사각형 정면 이미지를 동일한 위치에서 잘라 문과 조작판의 좌표를 맞춘다. */
 .floor-control-scene .elevator-art, .doorway .door-left, .doorway .door-right { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 34.4%; }
 .doorway { position: absolute; inset: 0; clip-path: inset(0 30% 0 23%); background: #0b0b0b; pointer-events: none; }
