@@ -60,10 +60,10 @@ export function Interview({ state, requestChat, onAnswer, onNext, preview }: Pro
       {active && (
         <>
           <header className="dialogue-heading">
-            <h2>{characters[active].name}</h2>
+            <div><span className="dialogue-floor">B{state.floor} · 면담 기록</span><h2>{characters[active].name}</h2></div>
             <span>남은 질문 {remaining}회</span>
           </header>
-          <p className="dialogue-clue">{characters[active].clue}</p>
+          <p className="dialogue-clue"><strong>관찰 단서</strong> {characters[active].clue}</p>
           {preview && <p className="dialogue-clue">임시 응답 사용 중</p>}
           {active === 'criminal' && <p className="notice">{eventText.criminalWarning}</p>}
           <div className="dialogue-log" ref={log} role="log" aria-label="대화 기록">
