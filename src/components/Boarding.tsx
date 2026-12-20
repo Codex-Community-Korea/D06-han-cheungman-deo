@@ -1,6 +1,6 @@
 import type { Id, State } from '../types'
 import { waitingPassengers } from '../game/reducer'
-import { canDepart } from '../game/load'
+import { canDepart, mechanicWillFollow } from '../game/load'
 import { weights } from '../game/roster'
 import { characters } from '../data/characters'
 
@@ -34,6 +34,17 @@ export function LeftPassengers({ state }: { state: State }) {
   return state.left.length > 0 && <p className="muted">남겨진 사람 · {state.left.map(id => characters[id].name).join(', ')}</p>
 }
 
+export function MechanicFarewell({ state }: { state: State }) {
+  if (!mechanicWillFollow(state)) return null
+  return (
+    <div className="departure-dialogue" role="status">
+      <p><strong>강두식</strong> 유진이 남으면 나도 남겠소. 그날은 저 애 앞에서 문을 닫았지. 이번엔 같이 있을 거요.</p>
+      <p><strong>강유진</strong> 그러면 아빠도 못 올라가잖아.</p>
+      <p><strong>강두식</strong> 알아. 그건 내가 정한 거야.</p>
+    </div>
+  )
+}
+
 export function Boarding({ state, onToggle }: Props) {
   return (
     <section className="phase-panel">
@@ -44,7 +55,8 @@ export function Boarding({ state, onToggle }: Props) {
         <div><h3>탑승 중</h3><PassengerList ids={state.aboard} aboard onToggle={onToggle} /></div>
       </div>
       <LeftPassengers state={state} />
-      {!canDepart(state) && <p className="notice" role="alert">허용 하중 초과. 탑승자를 내려야 합니다.</p>}
+      <MechanicFarewell state={state} />
+      {!mechanicWillFollow(state) && !canDepart(state) && <p className="notice" role="alert">허용 하중 초과. 탑승자를 내려야 합니다.</p>}
     </section>
   )
 }

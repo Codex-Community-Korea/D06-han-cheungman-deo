@@ -189,6 +189,59 @@ describe('게임 진행', () => {
     expect(waitingPassengers(boarding)).toEqual(['elder'])
   })
 
+  test('B20에서 유진을 남기면 출발 확정 시 두식도 하차하고 하중 한도를 다시 계산한다', () => {
+    const b20 = board(reachB20(), 'elder')
+    const ready = apply(b20, { type: 'toggle', id: 'doctor' }, { type: 'toggle', id: 'criminal' })
+    expect(ready.aboard).toContain('mechanic')
+    expect(ready.durability).toBe(70)
+    const moving = depart(ready)
+    expect(moving).toMatchObject({ phase: 'transit', fromFloor: 20, floor: 10, durability: 30, greed: false })
+    expect(moving.aboard).toEqual(['family', 'elder'])
+    expect(moving.left).toEqual(expect.arrayContaining(['mechanic', 'yujin']))
+    expect(currentLoad(moving)).toBe(165)
+    expect(capacity(moving)).toBe(240)
+  })
+
+  test('B20에서 유진을 포기한 뒤 동반 하차로 과적이 되면 강제 출발 선택 없이 욕심 엔딩이 발생한다', () => {
+    const all = board(reachB20(), 'elder', 'yujin')
+    expect(currentLoad(all)).toBe(460)
+    const ready = apply(all, { type: 'toggle', id: 'yujin' })
+    expect(currentLoad(ready)).toBe(420)
+    const falling = depart(ready)
+    expect(falling).toMatchObject({ phase: 'falling', floor: 20, durability: 30, greed: true })
+    expect(falling.aboard).not.toContain('mechanic')
+    expect(falling.left).toEqual(expect.arrayContaining(['mechanic', 'yujin']))
+    expect(currentLoad(falling)).toBe(315)
+    expect(capacity(falling)).toBe(240)
+    const ending = apply(falling, { type: 'next' })
+    expect(ending.phase).toBe('ending')
+    expect(resolveEnding(ending)).toBe('greed')
+    expect(apply(ending, { type: 'restart' })).toEqual(createInitialState())
+  })
+
+  test('B10에서 유진을 내리면 최종 출발까지 두식의 동반 하차가 보류되고, 한도와 같은 하중이면 정상 출발한다', () => {
+    const b10: State = {
+      ...createInitialState(), phase: 'boarding', floor: 10, durability: 70, cableDamaged: true,
+      aboard: ['family', 'mechanic', 'criminal', 'yujin', 'mother'],
+    }
+    const ready = apply(b10, { type: 'toggle', id: 'yujin' })
+    const final = depart(ready)
+    expect(final).toMatchObject({ phase: 'final', durability: 70 })
+    expect(final.aboard).toContain('mechanic')
+    const moving = depart(final)
+    expect(moving).toMatchObject({ phase: 'transit', floor: 1, fromFloor: 10, durability: 30, greed: false })
+    expect(currentLoad(moving)).toBe(capacity(moving))
+    expect(moving.left).toEqual(expect.arrayContaining(['mechanic', 'yujin']))
+  })
+
+  test('B10 최종 선택에서 유진을 내린 뒤 과적이면 두식도 하차하면서 자동 추락한다', () => {
+    const ready = apply(reachFinal(), { type: 'toggle', id: 'yujin' })
+    const falling = depart(ready)
+    expect(falling).toMatchObject({ phase: 'falling', floor: 10, durability: 30, greed: true })
+    expect(falling.left).toEqual(expect.arrayContaining(['mechanic', 'yujin']))
+    expect(resolveEnding(apply(falling, { type: 'next' }))).toBe('greed')
+  })
+
   test('출발 중 면담할 수 없으며 도착 후 문 열림에서 자동 면담으로 진행한다', () => {
     const start = apply(createInitialState(), { type: 'next' })
     expect(start).toMatchObject({ phase: 'intro', floor: 100, aboard: [] })

@@ -1,7 +1,7 @@
 import type { Action, Id, State } from '../types'
 import { MAX_QUESTIONS } from '../types'
 import { resolveEnding } from './ending'
-import { canDepart } from './load'
+import { canDepart, mechanicWillFollow } from './load'
 import { AMBUSH_FLOOR, arrivals, CABLE_FLOOR, nextFloor } from './roster'
 
 export function createInitialState(): State {
@@ -12,6 +12,7 @@ export function createInitialState(): State {
     durability: 100,
     cableDamaged: false,
     ambushed: false,
+    greed: false,
     left: [],
     disembarked: [],
     interviewIndex: 0,
@@ -22,7 +23,7 @@ export function createInitialState(): State {
 }
 
 export function waitingPassengers(state: State): Id[] {
-  if (state.phase === 'transit' || state.phase === 'cable') return []
+  if (state.phase === 'transit' || state.phase === 'cable' || state.phase === 'falling') return []
   const waiting = new Set([...state.disembarked, ...arrivals[state.floor]])
   return [...waiting].filter(id => !state.aboard.includes(id) && !state.left.includes(id))
 }
@@ -33,6 +34,16 @@ export function remainingQuestions(state: State, id: Id): number {
 
 export function interviewTarget(state: State): Id | undefined {
   return waitingPassengers(state)[state.interviewIndex]
+}
+
+function mechanicDeparture(state: State): State {
+  return {
+    ...state,
+    aboard: state.aboard.filter(id => id !== 'mechanic' && id !== 'yujin'),
+    left: [...new Set<Id>([...state.left, ...waitingPassengers(state), 'yujin', 'mechanic'])],
+    disembarked: [],
+    durability: state.durability - (state.cableDamaged ? 40 : 0),
+  }
 }
 
 export function gameReducer(state: State, action: Action): State {
@@ -61,6 +72,8 @@ export function gameReducer(state: State, action: Action): State {
             : { ...state, phase: 'boarding', interviewIndex: 0 }
         case 'cable':
           return { ...state, phase: 'profiles', fromFloor: null }
+        case 'falling':
+          return { ...state, phase: 'ending' }
         default:
           return state
       }
@@ -115,26 +128,29 @@ export function gameReducer(state: State, action: Action): State {
 
     case 'depart': {
       if (state.phase === 'final') {
-        const ending = resolveEnding(state)
+        const follows = mechanicWillFollow(state)
+        const departure = follows ? mechanicDeparture(state) : state
+        if (follows && !canDepart(departure)) return { ...departure, phase: 'falling', greed: true }
+        const ending = resolveEnding(departure)
         if (ending === 'crash' && !action.force) return state
         return ending === 'safe'
-          ? { ...state, phase: 'transit', floor: 1, fromFloor: state.floor }
-          : { ...state, phase: 'ending' }
+          ? { ...departure, phase: 'transit', floor: 1, fromFloor: state.floor }
+          : { ...departure, phase: 'ending' }
       }
 
       if (state.phase !== 'boarding' && state.phase !== 'intro') return state
-      const left = [...state.left, ...waitingPassengers(state)]
-
       if (state.floor === 10 && state.phase === 'boarding') {
-        return { ...state, phase: 'final', left, disembarked: [] }
+        return { ...state, phase: 'final', left: [...state.left, ...waitingPassengers(state)], disembarked: [] }
       }
-      if (!canDepart(state)) return state
+      const follows = mechanicWillFollow(state)
+      const departure = follows ? mechanicDeparture(state) : { ...state, left: [...state.left, ...waitingPassengers(state)], disembarked: [] }
+      if (!canDepart(departure)) return follows ? { ...departure, phase: 'falling', greed: true } : state
 
       const floor = nextFloor(state.floor)
       if (floor === undefined || floor === 1) return state
 
       return {
-        ...state, phase: 'transit', floor, fromFloor: state.floor, left, disembarked: [],
+        ...departure, phase: 'transit', floor, fromFloor: state.floor,
         ambushed: floor === AMBUSH_FLOOR
           ? state.aboard.includes('criminal') && action.ambushRoll < 0.5
           : state.ambushed,

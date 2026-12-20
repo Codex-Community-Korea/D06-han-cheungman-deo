@@ -55,7 +55,7 @@ export default function App({ requestChat = previewChat, cameraPreview = false }
   }, [paintView])
 
   useEffect(() => {
-    const duration = state.phase === 'transit' ? 1500 : state.phase === 'profiles' ? 1100 : 0
+    const duration = state.phase === 'transit' ? 1500 : state.phase === 'profiles' ? 1100 : state.phase === 'falling' ? 1800 : 0
     if (!duration) return
     const arrive = () => {
       resetView()
@@ -108,15 +108,15 @@ export default function App({ requestChat = previewChat, cameraPreview = false }
   }
 
   return (
-    <main ref={shell} className="game-shell" data-phase={cameraPreview ? 'camera-preview' : state.phase} data-looking={looking || cameraPreview}
+    <main ref={shell} className="game-shell" data-phase={cameraPreview ? 'camera-preview' : state.phase} data-looking={looking || cameraPreview} data-greed={state.greed}
       onPointerMove={handlePointerMove}>
       {(looking || cameraPreview) && <Cabin360 cubeRef={cube} state={state} input={input} travelFloor={travelFloor}
         onReturn={cameraPreview ? undefined : () => { resetView(); setLooking(false) }} />}
       {!cameraPreview && (
         <FloorControl state={state} input={input} travelFloor={travelFloor} onInput={value => setEntry({ floor: state.floor, value })} hidden={looking} onDepart={() => depart()}
           onLookAround={canLook ? () => { resetView(); setLooking(true) } : undefined}>
-          {state.phase !== 'profiles' && state.phase !== 'transit' && <div className="game-overlay">
-            {state.floor === AMBUSH_FLOOR && state.ambushed && <p className="notice" role="alert">{eventText.ambush}</p>}
+          {state.phase !== 'profiles' && state.phase !== 'transit' && state.phase !== 'falling' && <div className="game-overlay">
+            {state.floor === AMBUSH_FLOOR && state.ambushed && state.phase !== 'ending' && <p className="notice" role="alert">{eventText.ambush}</p>}
             {state.phase === 'intro' && <Intro />}
             {state.phase === 'interview' && <Interview key={interviewTarget(state)} state={state} requestChat={requestChat} onAnswer={answer} onNext={next} preview={requestChat === previewChat} />}
             {state.phase === 'boarding' && <Boarding state={state} onToggle={toggle} />}

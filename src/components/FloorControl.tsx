@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import type { Floor, State } from '../types'
 import { floorBackground, nextFloor, travelBackground } from '../game/roster'
-import { canDepart } from '../game/load'
+import { canDepart, mechanicWillFollow } from '../game/load'
 import { interviewTarget, waitingPassengers } from '../game/reducer'
 import { characters } from '../data/characters'
 import { GameHud } from './GameHud'
@@ -43,7 +43,9 @@ export function FloorControl({ state, input, travelFloor, onInput, hidden, onDep
     return () => { cancelled = true }
   }, [bustPath])
   const preparingFinal = state.phase === 'boarding' && state.floor === 10
-  const valid = canConfirmFloor(input, destination, !active || (!preparingFinal && !canDepart(state)))
+  const canConfirmDeparture = preparingFinal || canDepart(state) || mechanicWillFollow(state)
+  const valid = canConfirmFloor(input, destination, !active || !canConfirmDeparture)
+  const moving = state.phase === 'transit' || state.phase === 'falling'
   const backgroundFloor = state.phase === 'transit' || state.phase === 'cable' ? state.fromFloor ?? state.floor : state.floor
   const background = floorBackground(backgroundFloor)
   const digits = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
@@ -63,15 +65,19 @@ export function FloorControl({ state, input, travelFloor, onInput, hidden, onDep
   return (
     <section className="floor-control" hidden={hidden} aria-label="승강기 운전실">
       <div className="floor-control-scene" data-doors-open={open} data-focus={focus} data-bust-visible={showBust}>
-        <div className="floor-camera" style={state.phase === 'transit' ? { '--shaft-wall': `url('${travelBackground}')` } as CSSProperties : undefined}>
+        <div className="floor-camera" style={moving ? { '--shaft-wall': `url('${travelBackground}')` } as CSSProperties : undefined}>
           <img className="floor-background" src={background} alt="" width={1672} height={941} />
-          {state.phase === 'transit' && <div className="travel-shaft" aria-hidden="true" />}
+          {moving && <div className="travel-shaft" aria-hidden="true" />}
           <img className="elevator-art" src="/images/backgrounds/ele_front.png" alt="승강기 문과 숫자 조작판" width={1254} height={1254} />
           <div className="doorway" aria-hidden="true">
             <img className="door-background" src={background} alt="" width={1672} height={941} />
-            {state.phase === 'transit' && <div className="travel-shaft" aria-hidden="true" />}
+            {moving && <div className="travel-shaft" aria-hidden="true" />}
             {character?.portrait && <img className="door-character door-character-full" src={character.portrait} alt="" />}
             {bustPath && <img className="door-character door-character-bust" ref={bustImage} src={bustPath} alt="" decoding="async" />}
+            {state.phase === 'falling' && <>
+              <img className="door-character greed-farewell-father" src={characters.mechanic.portrait} alt="" />
+              <img className="door-character greed-farewell-daughter" src={characters.yujin.portrait} alt="" />
+            </>}
             <img className="door-left" src="/images/backgrounds/ele_front.png" alt="" width={1254} height={1254} />
             <img className="door-right" src="/images/backgrounds/ele_front.png" alt="" width={1254} height={1254} />
           </div>
@@ -86,7 +92,7 @@ export function FloorControl({ state, input, travelFloor, onInput, hidden, onDep
           </div>}
           {active && !valid && (
             <p className="floor-control-status" role="alert">
-              {!canDepart(state) ? '허용 하중 초과' : `${destination === 1 ? '1F' : `B${destination}`} 입력 필요`}
+              {!canConfirmDeparture ? '허용 하중 초과' : `${destination === 1 ? '1F' : `B${destination}`} 입력 필요`}
             </p>
           )}
           {onLookAround && <button className="camera-controls" type="button" onClick={onLookAround}>주변 보기</button>}
