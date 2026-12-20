@@ -14,8 +14,9 @@ export function createInitialState(): State {
     ambushed: false,
     left: [],
     disembarked: [],
+    interviewIndex: 0,
     aboard: [],
-    chats: { family: [], doctor: [], mechanic: [], elder: [], mother: [], criminal: [] },
+    chats: { family: [], doctor: [], mechanic: [], elder: [], mother: [], criminal: [], yujin: [] },
     found: [],
   }
 }
@@ -28,6 +29,10 @@ export function waitingPassengers(state: State): Id[] {
 
 export function remainingQuestions(state: State, id: Id): number {
   return MAX_QUESTIONS - state.chats[id].filter(message => message.role === 'user').length
+}
+
+export function interviewTarget(state: State): Id | undefined {
+  return waitingPassengers(state)[state.interviewIndex]
 }
 
 export function gameReducer(state: State, action: Action): State {
@@ -51,7 +56,9 @@ export function gameReducer(state: State, action: Action): State {
         case 'profiles':
           return { ...state, phase: state.floor === 1 ? 'ending' : 'interview' }
         case 'interview':
-          return { ...state, phase: 'boarding' }
+          return state.interviewIndex + 1 < waitingPassengers(state).length
+            ? { ...state, interviewIndex: state.interviewIndex + 1 }
+            : { ...state, phase: 'boarding', interviewIndex: 0 }
         case 'cable':
           return { ...state, phase: 'profiles', fromFloor: null }
         default:
@@ -85,7 +92,7 @@ export function gameReducer(state: State, action: Action): State {
       const content = question.trim()
       if (
         state.phase !== 'interview' ||
-        !waitingPassengers(state).includes(characterId) ||
+        interviewTarget(state) !== characterId ||
         remainingQuestions(state, characterId) <= 0 ||
         !content ||
         content.length > 100 ||

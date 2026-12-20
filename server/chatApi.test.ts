@@ -11,6 +11,7 @@ afterEach(() => vi.unstubAllGlobals())
 
 test('서버는 캐릭터와 질문 횟수, 길이, 메시지 순서를 검사한다', () => {
   expect(parseChatRequest(request)).toEqual(request)
+  expect(parseChatRequest({ ...request, characterId: 'yujin' })).not.toBeNull()
   expect(parseChatRequest({ ...request, characterId: '__proto__' })).toBeNull()
   expect(parseChatRequest({ ...request, messages: [{ role: 'system', content: '비밀' }] })).toBeNull()
   expect(parseChatRequest({ ...request, messages: [{ role: 'user', content: '가'.repeat(101) }] })).toBeNull()

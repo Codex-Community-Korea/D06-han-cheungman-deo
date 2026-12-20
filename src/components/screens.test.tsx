@@ -23,10 +23,30 @@ test('공개 프로필과 단서가 등장 층에 따라 표시된다', () => {
   expect(html).toContain('지수 · 하린')
   expect(html).not.toContain('찢긴 진료 기록')
   expect(html).not.toContain('박은정')
-  const doctor = renderToStaticMarkup(<Profiles state={{ ...state, floor: 10, phase: 'profiles' }} />)
+  const doctor = renderToStaticMarkup(<Profiles state={{ ...state, floor: 50, phase: 'profiles' }} />)
   expect(doctor).toContain('찢긴 진료 기록')
   expect(doctor).not.toContain('지수 · 하린')
   expect(doctor).toContain('문 열림')
+  const b20 = renderToStaticMarkup(<Profiles state={{ ...state, floor: 20, phase: 'profiles' }} />)
+  expect(b20).toContain('오만수')
+  expect(b20).toContain('강유진')
+  expect(b20).toContain('40 kg')
+  expect(b20).toContain('/images/characters/yujin.png')
+  const b10 = renderToStaticMarkup(<Profiles state={{ ...state, floor: 10, phase: 'profiles' }} />)
+  expect(b10).toContain('박은정')
+})
+
+test('강유진 면담에서 새 소개와 상반신 에셋, 상황별 첫마디를 표시한다', () => {
+  const yujin: State = { ...state, floor: 20, phase: 'interview', interviewIndex: 1, aboard: ['mechanic'] }
+  const html = renderToStaticMarkup(
+    <FloorControl input="" onInput={noop} state={yujin} onDepart={noop}>
+      <Interview state={yujin} onAnswer={noop} onNext={noop} preview requestChat={async () => ({ reply: '답', revealed: false })} />
+    </FloorControl>,
+  )
+  expect(html).toContain('강유진')
+  expect(html).toContain('아빠, 그 머리끈')
+  expect(html).toContain('/images/characters/yujin-bust.png')
+  expect(html).not.toContain('elder-bust.png')
 })
 
 test('승강기 이동 화면은 출발 층과 도착 층, 닫힌 문 상태를 표시한다', () => {
@@ -56,7 +76,7 @@ test('탑승 화면에서 대기자와 탑승자가 각각 표시된다', () => 
     <Boarding state={{ ...state, floor: 10, phase: 'boarding', aboard: ['family'] }} onToggle={noop} />,
   )
   expect(html).toContain('지수 · 하린 내리기')
-  expect(html).toContain('서미란 태우기')
+  expect(html).toContain('박은정 태우기')
   expect(html).not.toContain('지수 · 하린 태우기')
 })
 

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import type { PointerEvent } from 'react'
 import type { ChatResponse, Id } from './types'
-import { createInitialState, gameReducer } from './game/reducer'
+import { createInitialState, gameReducer, interviewTarget } from './game/reducer'
 import { Title } from './components/Title'
 import { Intro } from './components/Intro'
 import { Interview } from './components/Interview'
@@ -118,7 +118,7 @@ export default function App({ requestChat = previewChat, cameraPreview = false }
           {state.phase !== 'profiles' && state.phase !== 'transit' && <div className="game-overlay">
             {state.floor === AMBUSH_FLOOR && state.ambushed && <p className="notice" role="alert">{eventText.ambush}</p>}
             {state.phase === 'intro' && <Intro />}
-            {state.phase === 'interview' && <Interview state={state} requestChat={requestChat} onAnswer={answer} onNext={next} preview={requestChat === previewChat} />}
+            {state.phase === 'interview' && <Interview key={interviewTarget(state)} state={state} requestChat={requestChat} onAnswer={answer} onNext={next} preview={requestChat === previewChat} />}
             {state.phase === 'boarding' && <Boarding state={state} onToggle={toggle} />}
             {state.phase === 'cable' && <CableEvent state={state} onNext={next} />}
             {state.phase === 'final' && <FinalChoice state={state} onToggle={toggle} onDepart={depart} />}

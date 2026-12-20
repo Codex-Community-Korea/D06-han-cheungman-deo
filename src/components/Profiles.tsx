@@ -1,7 +1,7 @@
 import type { State } from '../types'
 import { waitingPassengers } from '../game/reducer'
 import { weights } from '../game/roster'
-import { characters } from '../data/characters'
+import { characterGreeting, characters } from '../data/characters'
 import { eventText } from '../data/events'
 import { Portrait } from './Portrait'
 
@@ -18,8 +18,9 @@ export function Profiles({ state }: { state: State }) {
             <div className="card-body">
               <h3>{characters[id].name}</h3>
               <p className="muted">{characters[id].role} · {weights[id]} kg</p>
+              <p>{characters[id].introduction}</p>
               <p>{characters[id].clue}</p>
-              <blockquote>“{characters[id].greeting}”</blockquote>
+              <blockquote>“{characterGreeting(state, id)}”</blockquote>
             </div>
           </li>
         ))}
