@@ -40,7 +40,7 @@ p { line-height: 1.7; }
 .game-shell { position: relative; isolation: isolate; display: grid; place-items: center; min-height: 100dvh; background: #080808; color: #eee; --ink: #eee; --muted: #aaa; --line: #555; --panel: #252525; --danger: #ffb5b5; }
 .game-shell .cabin-360 { --cabin-front-image: url('/images/ui/elevator-panel.png'); }
 .game-shell[data-looking='true'] { background: transparent; }
-.camera-controls { position: absolute; top: 1rem; right: max(1rem, calc((100% - 1080px) / 2)); z-index: 2; display: grid; gap: .5rem; justify-items: end; }
+.camera-controls { position: absolute; top: 1rem; left: max(1rem, calc((100% - 1080px) / 2)); z-index: 2; display: grid; gap: .5rem; justify-items: start; }
 .terminal[hidden] { display: none; }
 .cabin-360 {
   --cabin-perspective: 44vw;
@@ -173,7 +173,35 @@ meter::-moz-meter-bar { background: #d9a561; }
 .floor-keypad button:active:not(:disabled) { background: #fff5; }
 .floor-keypad button:disabled { background: #0007; opacity: 1; }
 .floor-control-status { position: absolute; top: 60.4%; left: 70%; width: 12%; padding: .3rem; text-align: center; font-size: 1cqw; color: #fff; background: #111d; }
+.status-hud { position: absolute; top: 3%; right: 3%; width: min(20%, 220px); display: grid; gap: .55rem; padding: .65rem .8rem; color: #eee; background: #0c0c0c99; border: 1px solid #fff2; border-radius: 3px; }
+.status-hud .gauge-label { font-size: clamp(.65rem, 1.05cqw, .9rem); }
+.status-hud .gauge-label strong { font-size: inherit; }
+.status-hud meter { height: .45rem; accent-color: #d4d4d4; }
+.status-hud meter::-webkit-meter-bar { background: #414141; }
+.status-hud meter::-webkit-meter-optimum-value { background: #d4d4d4; }
+.status-hud meter::-moz-meter-bar { background: #d4d4d4; }
+.status-hud .warning meter::-webkit-meter-optimum-value { background: #de8585; }
+.status-hud .warning meter::-moz-meter-bar { background: #de8585; }
 .game-overlay { position: absolute; left: 3%; bottom: 3%; width: min(64%, 720px); max-height: 78%; overflow-y: auto; padding: clamp(.6rem,1.4cqw,1rem); background: #151515e8; border: 1px solid #ffffff30; border-radius: 4px; color: #eee; }
+[data-phase='interview'] .game-overlay { left: 44.7%; bottom: 2%; transform: translateX(-50%); width: min(68%, 860px); max-height: 46%; padding: 0; background: transparent; border: 0; }
+.interview-dialogue { display: grid; gap: .55rem; padding: clamp(.65rem,1.25cqw,1.05rem); background: linear-gradient(180deg, #141414e8, #080808f5); border: 1px solid #ffffff45; border-radius: 5px; box-shadow: 0 5px 30px #0005; }
+.dialogue-heading { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; border-bottom: 1px solid #fff3; padding-bottom: .45rem; }
+.game-overlay .dialogue-heading h2 { font-size: clamp(.95rem,1.5cqw,1.2rem); font-weight: 700; }
+.dialogue-heading span, .dialogue-clue { font-size: clamp(.7rem,1cqw,.9rem); color: #bbb; }
+.dialogue-clue { line-height: 1.45; }
+.dialogue-log { display: grid; gap: .45rem; min-height: 2.5em; max-height: min(16vh,140px); overflow-y: auto; overscroll-behavior: contain; }
+.interview-dialogue .dialogue-log .message { max-width: 100%; padding: .2rem .5rem; background: transparent; font-size: clamp(.8rem,1.2cqw,1rem); line-height: 1.55; }
+.interview-dialogue .dialogue-log .user-message { color: #bdbdbd; justify-self: end; }
+.interview-dialogue .dialogue-log small { display: inline; margin-right: .5rem; color: #aaa; }
+.interview-dialogue .question-form { display: grid; grid-template-columns: minmax(0,1fr) auto auto; gap: .4rem; }
+.interview-dialogue .question-form input, .interview-dialogue .question-form button { padding: .5rem .7rem; font-size: clamp(.7rem,1cqw,.9rem); }
+.interview-dialogue .question-form button { white-space: nowrap; }
+.interview-dialogue .question-form .primary { background: #d7d7d7; color: #111; border-color: #ddd; }
+.interview-dialogue .question-form .primary:hover:not(:disabled) { background: #fff; color: #111; }
+@media (max-width: 700px) {
+  [data-phase='interview'] .game-overlay { left: 50%; width: 92%; max-height: 62%; }
+  .status-hud { padding: .35rem; gap: .25rem; width: 26%; }
+}
 .game-overlay .phase-panel { padding: 0; gap: .55rem; }
 .game-overlay h2 { font-size: 1.2rem; }
 .game-overlay .interview-terminal { padding: .45rem 0; border: 0; background: transparent; gap: .45rem; }

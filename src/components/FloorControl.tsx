@@ -2,9 +2,10 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import type { Floor, State } from '../types'
 import { nextFloor } from '../game/roster'
-import { canDepart, capacity, currentLoad } from '../game/load'
+import { canDepart } from '../game/load'
 import { waitingPassengers } from '../game/reducer'
 import { characters } from '../data/characters'
+import { GameHud } from './GameHud'
 
 export function canConfirmFloor(input: string, destination: Floor | undefined, disabled: boolean): boolean {
   return !disabled && destination !== undefined && (input === '' || Number(input) === destination)
@@ -44,8 +45,6 @@ export function FloorControl({ state, hidden, onDepart, children }: {
           </div>
           <div className="floor-control-display" aria-label={active ? '다음 정차층' : '현재 층'}>
             <strong>{floorLabel}</strong>
-            <small>{currentLoad(state)} / {capacity(state)} kg</small>
-            <small>내구도 {state.durability}%</small>
           </div>
           <div className="floor-control-input" aria-live="polite" aria-label="입력한 층">
             {active ? input || destination : state.phase === 'transit' ? '이동 중' : ''}
@@ -64,6 +63,7 @@ export function FloorControl({ state, hidden, onDepart, children }: {
             </p>
           )}
         </div>
+        <GameHud state={state} />
         {children}
       </div>
     </section>
