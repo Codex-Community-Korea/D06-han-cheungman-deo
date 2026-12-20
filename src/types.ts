@@ -1,0 +1,36 @@
+export type Phase = 'title' | 'profiles' | 'interview' | 'boarding' | 'cable' | 'final' | 'ending'
+export type Floor = 100 | 75 | 50 | 25
+export type Id = 'family' | 'doctor' | 'mechanic' | 'elder' | 'mother' | 'criminal'
+
+export type Message = {
+  role: 'user' | 'assistant'
+  content: string
+}
+
+export type State = {
+  phase: Phase
+  floor: Floor
+  durability: number
+  ambushed: boolean
+  left: Id[]
+  aboard: Id[]
+  chats: Record<Id, Message[]>
+  found: Id[]
+}
+
+export type Action =
+  | { type: 'next' }
+  | { type: 'toggle'; id: Id }
+  | { type: 'asked'; characterId: Id; question: string; reply: string; revealed: boolean }
+  | { type: 'depart' }
+  | { type: 'restart' }
+
+export type ChatRequest = {
+  characterId: Id
+  messages: Message[]
+}
+
+export type ChatResponse = {
+  reply: string
+  revealed: boolean
+}
