@@ -140,15 +140,17 @@ meter::-moz-meter-bar { background: #d9a561; }
 .muted { color: var(--muted); font-size: .86rem; }
 .actions { display: flex; justify-content: flex-end; gap: .75rem; flex-wrap: wrap; padding-top: .4rem; }
 .actions button { min-width: 150px; }
-.floor-control { width: min(100%, 245px); display: grid; gap: .55rem; padding: .9rem; border: 1px solid #725b40; border-radius: 5px; background: #27231e; box-shadow: inset 0 0 0 3px #171510; }
-.floor-control-display { display: grid; gap: .3rem; padding: .7rem; background: #0d130e; border: 1px solid #5d5940; }
-.floor-control-display strong { color: #ebc677; font: 700 2rem ui-monospace, monospace; }
-.floor-control-input { background: #100e0a; border: 1px solid #665137; color: #eac078; padding: .4rem .6rem; font: 700 1.2rem ui-monospace, monospace; text-align: right; min-height: 2.4rem; }
-.floor-keypad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; }
-.actions .floor-keypad button { min-width: 0; min-height: 44px; padding: .5rem; border: 1px solid #786a55; background: #423a30; color: #f3d7a9; font: 700 1.15rem ui-monospace, monospace; box-shadow: 0 2px #15120e; }
-.actions .floor-keypad button:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
-.actions .floor-keypad .floor-confirm { background: #714717; color: #ffdc85; border-color: #be8a35; }
-.floor-control p { line-height: 1.4; min-height: 2.5em; }
+.floor-control { width: 100%; display: grid; gap: .5rem; }
+.floor-control-scene { position: relative; width: 100%; aspect-ratio: 1670 / 942; background: #080808; container-type: inline-size; }
+.floor-control-scene img { display: block; width: 100%; height: auto; }
+.floor-control-display { position: absolute; inset: 17.9% 19.8% 69% 71.7%; display: grid; place-items: center; color: #ebc677; font: 700 3cqw ui-monospace, monospace; }
+.floor-control-input { position: absolute; inset: 33.75% 19.5% 63.3% 71.35%; display: grid; place-items: center; color: #eac078; font: 700 1.6cqw ui-monospace, monospace; }
+.floor-keypad { position: absolute; left: 71.05%; top: 38.2%; width: 9.9%; height: 22%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 3%; }
+.actions .floor-keypad button { min-width: 0; min-height: 0; padding: 0; border: 1px solid transparent; background: transparent; border-radius: 4px; }
+.actions .floor-keypad button:hover:not(:disabled), .actions .floor-keypad button:focus-visible { border-color: #ebc677; background: #ebc67725; }
+.actions .floor-keypad button:active:not(:disabled) { background: #eac07855; }
+.actions .floor-keypad button:disabled { background: #0007; opacity: 1; }
+.floor-control p { line-height: 1.4; }
 .character-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 1rem; padding: 0; list-style: none; align-items: stretch; }
 .character-card { display: flex; flex-direction: column; background: var(--panel); border: 1px solid #5d4329; border-radius: 5px; overflow: hidden; }
 .portrait { position: relative; display: grid; place-items: center; overflow: hidden; height: 150px; background: radial-gradient(ellipse at 50% 65%, #483523, #1d180f 78%); }

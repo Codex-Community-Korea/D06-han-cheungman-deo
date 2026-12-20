@@ -64,6 +64,7 @@ test('숫자 조작판은 다음 층만 확인하며 과적 상태에서는 출�
   expect(canConfirmFloor('75', 90, false)).toBe(false)
   expect(canConfirmFloor('90', 90, true)).toBe(false)
   const html = renderToStaticMarkup(<FloorControl floor={100} disabled onDepart={noop} />)
+  expect(html).toContain('/images/ui/elevator-panel.png')
   expect(html).toContain('B90')
   expect(html).toMatch(/aria-label="OK 출발" disabled/)
 })
