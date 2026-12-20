@@ -21,8 +21,6 @@ export function floorBackground(floor: Floor) {
   return `/images/backgrounds/${floor === 1 ? '1층' : `B${floor}`}.png`
 }
 
-export const travelBackground = floorBackground(100)
-
 export const arrivals: Record<Floor, readonly Id[]> = {
   100: [],
   80: ['family'],
