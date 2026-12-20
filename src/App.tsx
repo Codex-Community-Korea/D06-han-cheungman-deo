@@ -23,6 +23,7 @@ export default function App({ requestChat = previewChat, cameraPreview = false }
 } = {}) {
   const [state, dispatch] = useReducer(gameReducer, undefined, createInitialState)
   const [looking, setLooking] = useState(false)
+  const [exited, setExited] = useState(false)
   const cube = useRef<HTMLDivElement>(null)
   const currentView = useRef(FRONT_VIEW)
   const targetView = useRef(FRONT_VIEW)
@@ -86,6 +87,14 @@ export default function App({ requestChat = previewChat, cameraPreview = false }
     if (frame.current === null) frame.current = requestAnimationFrame(animateView)
   }
 
+  if (exited) return <main className="exit-screen"><p>운행 시스템 종료</p></main>
+  if (state.phase === 'title' && !cameraPreview) {
+    return <Title onStart={next} onExit={() => {
+      setExited(true)
+      if (window.opener) window.close()
+    }} />
+  }
+
   return (
     <main className="game-shell" data-phase={cameraPreview ? 'camera-preview' : state.phase} data-looking={looking || cameraPreview}
       onPointerMove={handlePointerMove}>
@@ -98,7 +107,7 @@ export default function App({ requestChat = previewChat, cameraPreview = false }
         </div>
       )}
       <div className="terminal" hidden={looking || cameraPreview}>
-        {state.phase === 'title' ? <Title onStart={next} /> : (
+        {state.phase !== 'title' && (
           <>
             <GameHud state={state} />
             {state.phase !== 'transit' && state.floor === 50 && state.ambushed && <p className="notice" role="alert">{eventText.ambush}</p>}
