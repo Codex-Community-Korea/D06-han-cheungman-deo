@@ -25,11 +25,11 @@ Vite, React, TypeScript, Vitest, OpenAI API (Vite 개발 서버 경유). DB와 �
 |---|---|---|
 | Title | 시작, 도감 열기 | Intro |
 | Intro | B100에서 운전자 독백 후 OK 버튼으로 출발 | Transit |
-| Transit | 승강기 이동 및 문 닫힘 | 도착 시 Profiles 또는 Ending |
+| Transit | 승강기 이동 및 문 닫힘 | 도착 시 Profiles, CableEvent 또는 Ending |
 | Profiles | 정면에서 문 열림 후 자동 면담 | Interview |
 | Interview | 현재 층 인물에게 최대 3번 질문 (건너뛰기 가능) | Boarding |
-| Boarding | 인물 태우기·내리기 | Transit 또는 B10의 CableEvent |
-| CableEvent | B10에서 줄어든 한도 확인 | FinalChoice |
+| Boarding | 인물 태우기·내리기 | Transit 또는 B10의 FinalChoice |
+| CableEvent | B50에서 B40으로 이동 중 줄어든 한도 확인 | B40의 Profiles |
 | FinalChoice | 한도 안으로 내리고 출발, 또는 하중 초과 강제 출발 | Ending |
 | Ending | 무사 도착 또는 추락, 다시 하기 | Title |
 
@@ -44,7 +44,7 @@ Vite, React, TypeScript, Vitest, OpenAI API (Vite 개발 서버 경유). DB와 �
 | 범죄자 | 70 |
 
 - **허용 하중(kg) = 120 + 4 × 내구도.** 내구도는 100에서 시작한다.
-- 무혁 사건(B20): 내구도 -15. 케이블 손상(B10): -70. 정비공이 타 있으면 +40.
+- 무혁 사건(B20): 내구도 -15. 케이블 손상(B50 → B40): -70. 정비공이 타 있으면 +40.
 
 | 상황 | 내구도 (사건 없음 / 있음) | 허용 하중 |
 |---|---|---|
@@ -52,7 +52,7 @@ Vite, React, TypeScript, Vitest, OpenAI API (Vite 개발 서버 경유). DB와 �
 | 손상 후, 정비공 탑승 | 70 / 55 | 400 / 340 |
 | 손상 후, 정비공 없음 | 30 / 15 | 240 / 180 |
 
-- 정비공을 내리면 +40도 사라진다.
+- 케이블 손상 후 정비공을 내리면 +40도 사라지고, 같은 층에서 다시 태우면 회복된다.
 - 여섯 팀은 480kg이라 손상 후에는 반드시 누군가 남는다.
 - 일반 층에서는 하중이 한도 이하일 때만 출발할 수 있다. B10 최종 선택에서 하중 초과 상태로 강제 출발하면 추락한다.
 
@@ -63,9 +63,9 @@ Vite, React, TypeScript, Vitest, OpenAI API (Vite 개발 서버 경유). DB와 �
 | B80 | 첫 정차 | 가족 | 110kg |
 | B60 | 정차 | 정비공 | 215kg |
 | B50 | 정차 | 윤서 어머니 | 275kg |
-| B40 | 정차 | 범죄자 | 345kg |
+| B40 | 이동 중 케이블 손상 후 정차 | 범죄자 | 345kg |
 | B20 | 정차. 범죄자가 타 있으면 50%로 무혁 사건 | 노인 | 400kg |
-| B10 | 의사 면담 및 탑승 선택 후 케이블 손상, 최종 선택 | 의사 | 480kg |
+| B10 | 의사 면담 및 탑승 선택 후 최종 선택 | 의사 | 480kg |
 | 1F | 도착, 엔딩 | | |
 
 - 한 정차층에는 한 팀만 등장한다. 일반 정차층에서는 출발하기 전까지 내린 인물을 다시 태울 수 있고, 출발하면 남겨진 인물로 기록한다.
@@ -75,7 +75,7 @@ Vite, React, TypeScript, Vitest, OpenAI API (Vite 개발 서버 경유). DB와 �
 ## 상태
     Phase = 'title' | 'intro' | 'transit' | 'profiles' | 'interview' | 'boarding' | 'cable' | 'final' | 'ending'
     Id    = 'family' | 'doctor' | 'mechanic' | 'elder' | 'mother' | 'criminal'
-    State = { phase, floor: 100 | 80 | 60 | 50 | 40 | 20 | 10 | 1, fromFloor: Floor | null, durability, ambushed: boolean, left: Id[], disembarked: Id[], aboard: Id[], chats: Record<Id, Message[]>, found: Id[] }
+    State = { phase, floor: 100 | 80 | 60 | 50 | 40 | 20 | 10 | 1, fromFloor: Floor | null, durability, cableDamaged: boolean, ambushed: boolean, left: Id[], disembarked: Id[], aboard: Id[], chats: Record<Id, Message[]>, found: Id[] }
     Action = next | toggle(id) | asked(characterId, question, reply, revealed) | depart(ambushRoll, force) | restart
 
 남은 질문 수 = 3 - 해당 대화의 사용자 메시지 수

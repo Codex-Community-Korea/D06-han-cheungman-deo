@@ -40,10 +40,11 @@ export function FloorControl({ state, hidden, onDepart, onLookAround, children }
     }).catch(() => {})
     return () => { cancelled = true }
   }, [bustPath])
-  const valid = canConfirmFloor(input, destination, !active || !canDepart(state))
+  const preparingFinal = state.phase === 'boarding' && state.floor === 10
+  const valid = canConfirmFloor(input, destination, !active || (!preparingFinal && !canDepart(state)))
   const label = (active && state.phase !== 'intro' && destination !== undefined ? destination : state.floor)
   const floorLabel = label === 1 ? '1F' : `B${label}`
-  const backgroundFloor = state.phase === 'transit' ? state.fromFloor ?? state.floor : state.floor
+  const backgroundFloor = state.phase === 'transit' || state.phase === 'cable' ? state.fromFloor ?? state.floor : state.floor
   const background = `/images/backgrounds/${backgroundFloor === 1 ? '1층' : `B${backgroundFloor}`}.png`
   const digits = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
   const digitInput = (digit: string) => setEntry(previous => ({
@@ -86,7 +87,7 @@ export function FloorControl({ state, hidden, onDepart, onLookAround, children }
             ))}
             <button type="button" aria-label="층 입력 지우기" onClick={() => setEntry({ floor: state.floor, value: '' })} />
             <button type="button" aria-label="0" onClick={() => digitInput('0')} />
-            <button className="floor-confirm" type="button" aria-label="OK 출발" disabled={!valid} onClick={onDepart} />
+            <button className="floor-confirm" type="button" aria-label={preparingFinal ? 'OK 최종 선택' : 'OK 출발'} disabled={!valid} onClick={onDepart} />
           </div>}
           {active && !valid && (
             <p className="floor-control-status" role="alert">

@@ -12,6 +12,7 @@ export type State = {
   floor: Floor
   fromFloor: Floor | null
   durability: number
+  cableDamaged: boolean
   ambushed: boolean
   left: Id[]
   disembarked: Id[]

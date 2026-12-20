@@ -18,7 +18,8 @@ function depart(state: State, ambushRoll = 1, force = false): State {
 
 function travel(state: State, ambushRoll = 1): State {
   const moving = depart(state, ambushRoll)
-  return moving.phase === 'transit' ? apply(moving, { type: 'next' }) : moving
+  const arrived = moving.phase === 'transit' ? apply(moving, { type: 'next' }) : moving
+  return arrived.phase === 'cable' ? apply(arrived, { type: 'next' }) : arrived
 }
 
 function reachB20(ambushRoll = 1, mechanic = true, criminal = true): State {
@@ -33,8 +34,10 @@ function reachB20(ambushRoll = 1, mechanic = true, criminal = true): State {
 function reachFinal(ambushRoll = 1, mechanic = true): State {
   let b20 = board(reachB20(ambushRoll, mechanic), 'elder')
   if (b20.ambushed && mechanic) b20 = apply(b20, { type: 'toggle', id: 'mother' })
+  if (!mechanic) b20 = apply(b20, { type: 'toggle', id: 'family' })
+  if (!mechanic && b20.ambushed) b20 = apply(b20, { type: 'toggle', id: 'mother' })
   const b10 = board(travel(b20), 'doctor')
-  return apply(depart(b10), { type: 'next' })
+  return depart(b10)
 }
 
 describe('게임 진행', () => {
@@ -61,12 +64,11 @@ describe('게임 진행', () => {
     expect(apply(ending, { type: 'toggle', id: 'doctor' })).toBe(ending)
   })
 
-  test('B20 습격 이후 B10에서 하중 초과 출발을 차단한다', () => {
+  test('B20 습격으로 이미 손상된 케이블의 허용 하중이 추가로 감소한다', () => {
     const b20 = board(reachB20(0), 'elder')
-    expect(b20).toMatchObject({ phase: 'boarding', floor: 20, ambushed: true, durability: 85 })
-    expect(capacity(b20)).toBe(460)
-    const b10 = board(travel(b20), 'doctor')
-    expect(depart(b10, 0, true)).toBe(b10)
+    expect(b20).toMatchObject({ phase: 'boarding', floor: 20, ambushed: true, durability: 55 })
+    expect(capacity(b20)).toBe(340)
+    expect(depart(b20, 0, true)).toBe(b20)
     const final = reachFinal(0)
     expect(capacity(final)).toBe(340)
     expect(currentLoad(final)).toBe(420)
@@ -93,6 +95,23 @@ describe('게임 진행', () => {
     expect(capacity(removed)).toBe(limit)
     expect(apply(removed, { type: 'toggle', id: 'mechanic' })).toBe(removed)
     expect(reachFinal(roll, false).durability).toBe(after)
+  })
+
+  test('B50에서 B40으로 이동할 때 한 번만 케이블이 손상되고 정차 중 정비공 재탑승으로 보너스를 복구한다', () => {
+    const b80 = board(travel(apply(createInitialState(), { type: 'next' })), 'family')
+    const b60 = board(travel(b80), 'mechanic')
+    const b50 = board(travel(b60), 'mother')
+    const moving = depart(b50)
+    expect(moving).toMatchObject({ phase: 'transit', fromFloor: 50, floor: 40, durability: 100 })
+    const event = apply(moving, { type: 'next' })
+    expect(event).toMatchObject({ phase: 'cable', fromFloor: 50, floor: 40, durability: 70, cableDamaged: true })
+    expect(waitingPassengers(event)).toEqual([])
+    const arrival = apply(event, { type: 'next' })
+    expect(arrival).toMatchObject({ phase: 'profiles', fromFloor: null, durability: 70 })
+    const b40 = board(arrival)
+    const removed = apply(b40, { type: 'toggle', id: 'mechanic' })
+    expect(removed.durability).toBe(30)
+    expect(apply(removed, { type: 'toggle', id: 'mechanic' }).durability).toBe(70)
   })
 
   test('현재 층에서는 하차와 재탑승이 가능하고 출발하면 남겨진다', () => {
@@ -145,8 +164,9 @@ describe('게임 진행', () => {
       expect(waitingPassengers(moving)).toEqual([])
       expect(apply(moving, { type: 'toggle', id })).toBe(moving)
       state = apply(moving, { type: 'next' })
+      if (state.phase === 'cable') state = apply(state, { type: 'next' })
     }
-    expect(state).toMatchObject({ floor: 10, phase: 'cable' })
+    expect(state).toMatchObject({ floor: 10, phase: 'final' })
   })
 
   test('출발 중 면담할 수 없으며 도착 후 문 열림에서 자동 면담으로 진행한다', () => {

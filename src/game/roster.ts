@@ -11,7 +11,7 @@ export const weights: Record<Id, number> = {
 
 export const floors: readonly Floor[] = [100, 80, 60, 50, 40, 20, 10, 1]
 export const AMBUSH_FLOOR = 20
-export const CABLE_FLOOR = 10
+export const CABLE_FLOOR = 40
 
 export function nextFloor(floor: Floor): Floor | undefined {
   return floors[floors.indexOf(floor) + 1]

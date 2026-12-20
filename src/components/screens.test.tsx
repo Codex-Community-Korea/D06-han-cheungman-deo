@@ -125,11 +125,16 @@ test('면담 단계에서만 캐릭터 집중 연출을 활성화한다', () => 
 
 test('케이블 손상과 최종 선택은 실제 허용 하중 및 강제 출발을 보여 준다', () => {
   const final: State = { ...state, phase: 'final', floor: 10, durability: 30, aboard: ['family', 'doctor', 'elder'] }
-  const cable = renderToStaticMarkup(<CableEvent state={final} onNext={noop} />)
+  const cable = renderToStaticMarkup(<CableEvent state={{ ...final, phase: 'cable', floor: 40, fromFloor: 50, cableDamaged: true }} onNext={noop} />)
   expect(cable).toContain('240')
+  expect(cable).toContain('B50 → B40')
+  expect(cable).toContain('운행 계속')
   const overloaded = renderToStaticMarkup(<FinalChoice state={final} onToggle={noop} onDepart={noop} />)
   expect(overloaded).toContain('5 kg 초과')
   expect(overloaded).toContain('하중 초과 강제 출발')
+  const boarding = renderToStaticMarkup(<FloorControl state={{ ...final, phase: 'boarding' }} onDepart={noop} />)
+  expect(boarding).toContain('aria-label="OK 최종 선택"')
+  expect(boarding).not.toMatch(/aria-label="OK 최종 선택" disabled/)
   const safe = renderToStaticMarkup(
     <FinalChoice state={{ ...final, aboard: ['family', 'doctor'] }} onToggle={noop} onDepart={noop} />,
   )

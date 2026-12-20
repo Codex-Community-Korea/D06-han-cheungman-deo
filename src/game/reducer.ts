@@ -9,6 +9,7 @@ export function createInitialState(): State {
     floor: 100,
     fromFloor: null,
     durability: 100,
+    cableDamaged: false,
     ambushed: false,
     left: [],
     disembarked: [],
@@ -19,7 +20,7 @@ export function createInitialState(): State {
 }
 
 export function waitingPassengers(state: State): Id[] {
-  if (state.phase === 'transit') return []
+  if (state.phase === 'transit' || state.phase === 'cable') return []
   const waiting = new Set([...state.disembarked, ...arrivals[state.floor]])
   return [...waiting].filter(id => !state.aboard.includes(id) && !state.left.includes(id))
 }
@@ -36,6 +37,12 @@ export function gameReducer(state: State, action: Action): State {
           return { ...state, phase: 'intro' }
         case 'transit':
           if (state.floor === 1) return { ...state, phase: 'profiles', fromFloor: null }
+          if (state.floor === CABLE_FLOOR && !state.cableDamaged) {
+            return {
+              ...state, phase: 'cable', cableDamaged: true,
+              durability: state.durability - 70 + (state.aboard.includes('mechanic') ? 40 : 0),
+            }
+          }
           return {
             ...state, phase: 'profiles', fromFloor: null,
             durability: state.durability - (state.floor === AMBUSH_FLOOR && state.ambushed ? 15 : 0),
@@ -45,7 +52,7 @@ export function gameReducer(state: State, action: Action): State {
         case 'interview':
           return { ...state, phase: 'boarding' }
         case 'cable':
-          return { ...state, phase: 'final' }
+          return { ...state, phase: 'profiles', fromFloor: null }
         default:
           return state
       }
@@ -59,7 +66,7 @@ export function gameReducer(state: State, action: Action): State {
           aboard: state.aboard.filter(id => id !== action.id),
           left: state.phase === 'final' ? [...state.left, action.id] : state.left,
           disembarked: state.phase === 'boarding' ? [action.id, ...state.disembarked] : state.disembarked,
-          durability: state.durability - (state.phase === 'final' && action.id === 'mechanic' ? 40 : 0),
+          durability: state.durability - (state.cableDamaged && action.id === 'mechanic' ? 40 : 0),
         }
       }
 
@@ -68,6 +75,7 @@ export function gameReducer(state: State, action: Action): State {
         ...state,
         aboard: [...state.aboard, action.id],
         disembarked: state.disembarked.filter(id => id !== action.id),
+        durability: state.durability + (state.cableDamaged && action.id === 'mechanic' ? 40 : 0),
       }
     }
 
@@ -106,15 +114,13 @@ export function gameReducer(state: State, action: Action): State {
           : { ...state, phase: 'ending' }
       }
 
-      if ((state.phase !== 'boarding' && state.phase !== 'intro') || !canDepart(state)) return state
+      if (state.phase !== 'boarding' && state.phase !== 'intro') return state
       const left = [...state.left, ...waitingPassengers(state)]
 
-      if (state.floor === CABLE_FLOOR) {
-        return {
-          ...state, phase: 'cable', left, disembarked: [],
-          durability: state.durability - 70 + (state.aboard.includes('mechanic') ? 40 : 0),
-        }
+      if (state.floor === 10 && state.phase === 'boarding') {
+        return { ...state, phase: 'final', left, disembarked: [] }
       }
+      if (!canDepart(state)) return state
 
       const floor = nextFloor(state.floor)
       if (floor === undefined || floor === 1) return state
