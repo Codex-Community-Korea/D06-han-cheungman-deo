@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import type { Floor, State } from '../types'
-import { floorBackground, nextFloor } from '../game/roster'
+import { floorBackground, nextFloor, travelBackground } from '../game/roster'
 import { canDepart } from '../game/load'
 import { waitingPassengers } from '../game/reducer'
 import { characters } from '../data/characters'
@@ -63,7 +63,7 @@ export function FloorControl({ state, input, travelFloor, onInput, hidden, onDep
   return (
     <section className="floor-control" hidden={hidden} aria-label="승강기 운전실">
       <div className="floor-control-scene" data-doors-open={open} data-focus={focus} data-bust-visible={showBust}>
-        <div className="floor-camera" style={state.phase === 'transit' ? { '--shaft-wall': `url('${background}')` } as CSSProperties : undefined}>
+        <div className="floor-camera" style={state.phase === 'transit' ? { '--shaft-wall': `url('${travelBackground}')` } as CSSProperties : undefined}>
           <img className="floor-background" src={background} alt="" width={1672} height={941} />
           {state.phase === 'transit' && <div className="travel-shaft" aria-hidden="true" />}
           <img className="elevator-art" src="/images/backgrounds/ele_front.png" alt="승강기 문과 숫자 조작판" width={1254} height={1254} />
