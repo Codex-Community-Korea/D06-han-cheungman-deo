@@ -38,7 +38,7 @@ export function Boarding({ state, onToggle }: Props) {
   return (
     <section className="phase-panel">
       <h2>탑승 선택</h2>
-      <p className="muted">내린 사람은 다시 태울 수 없습니다.</p>
+      <p className="muted">출발 전에는 내린 사람을 다시 태울 수 있습니다.</p>
       <div className="passenger-columns">
         <div><h3>대기자</h3><PassengerList ids={waitingPassengers(state)} aboard={false} onToggle={onToggle} /></div>
         <div><h3>탑승 중</h3><PassengerList ids={state.aboard} aboard onToggle={onToggle} /></div>

@@ -11,6 +11,7 @@ export function createInitialState(): State {
     durability: 100,
     ambushed: false,
     left: [],
+    disembarked: [],
     aboard: [],
     chats: { family: [], doctor: [], mechanic: [], elder: [], mother: [], criminal: [] },
     found: [],
@@ -19,7 +20,8 @@ export function createInitialState(): State {
 
 export function waitingPassengers(state: State): Id[] {
   if (state.phase === 'transit') return []
-  return arrivals[state.floor].filter(id => !state.aboard.includes(id) && !state.left.includes(id))
+  const waiting = new Set([...state.disembarked, ...arrivals[state.floor]])
+  return [...waiting].filter(id => !state.aboard.includes(id) && !state.left.includes(id))
 }
 
 export function remainingQuestions(state: State, id: Id): number {
@@ -61,13 +63,18 @@ export function gameReducer(state: State, action: Action): State {
         return {
           ...state,
           aboard: state.aboard.filter(id => id !== action.id),
-          left: [...state.left, action.id],
+          left: state.phase === 'final' ? [...state.left, action.id] : state.left,
+          disembarked: state.phase === 'boarding' ? [action.id, ...state.disembarked] : state.disembarked,
           durability: state.durability - (state.phase === 'final' && action.id === 'mechanic' ? 40 : 0),
         }
       }
 
       if (state.phase !== 'boarding' || !waitingPassengers(state).includes(action.id)) return state
-      return { ...state, aboard: [...state.aboard, action.id] }
+      return {
+        ...state,
+        aboard: [...state.aboard, action.id],
+        disembarked: state.disembarked.filter(id => id !== action.id),
+      }
     }
 
     case 'asked': {
@@ -112,7 +119,7 @@ export function gameReducer(state: State, action: Action): State {
       if (floor === undefined || floor === 1) return state
 
       return {
-        ...state, phase: 'transit', floor, fromFloor: state.floor, left,
+        ...state, phase: 'transit', floor, fromFloor: state.floor, left, disembarked: [],
         ambushed: floor === AMBUSH_FLOOR
           ? state.aboard.includes('criminal') && action.ambushRoll < 0.5
           : state.ambushed,

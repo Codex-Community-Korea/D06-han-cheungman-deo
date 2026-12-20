@@ -94,17 +94,33 @@ describe('게임 진행', () => {
     expect(reachFinal(roll, false).durability).toBe(after)
   })
 
-  test('현재 층 대기자만 태울 수 있고 하차하거나 남겨진 인물은 다시 태울 수 없다', () => {
+  test('현재 층에서는 하차와 재탑승이 가능하고 출발하면 남겨진다', () => {
     const start = apply(createInitialState(), { type: 'next' })
     const b90 = board(travel(start), 'family', 'elder')
     expect(b90.aboard).toEqual(['family'])
     const removed = apply(b90, { type: 'toggle', id: 'family' })
-    expect(apply(removed, { type: 'toggle', id: 'family' })).toBe(removed)
+    expect(removed.left).toEqual([])
+    expect(waitingPassengers(removed)).toEqual(['family'])
+    expect(currentLoad(removed)).toBe(0)
+    const reboarded = apply(removed, { type: 'toggle', id: 'family' })
+    expect(reboarded).toEqual(b90)
     const b80 = travel(removed)
     expect(b80.left).toEqual(['family'])
     expect(waitingPassengers(b80)).toEqual(['doctor'])
     const boarding = board(b80, 'family')
     expect(boarding.aboard).toEqual([])
+  })
+
+  test('이전 층에서 태운 승객도 정차 중 하차하면 대기하고 재탑승할 수 있다', () => {
+    const b90 = board(travel(apply(createInitialState(), { type: 'next' })), 'family')
+    const b80 = board(travel(b90))
+    const removed = apply(b80, { type: 'toggle', id: 'family' })
+    expect(waitingPassengers(removed)).toEqual(['family', 'doctor'])
+    expect(removed.left).toEqual([])
+    expect(apply(removed, { type: 'toggle', id: 'family' })).toEqual(b80)
+    const b60 = travel(removed)
+    expect(b60.left).toEqual(['family', 'doctor'])
+    expect(waitingPassengers(b60)).toEqual(['mechanic'])
   })
 
   test('여섯 정차 층에서 한 팀씩 등장하고 면담할 수 있다', () => {

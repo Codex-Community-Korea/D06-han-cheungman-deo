@@ -57,6 +57,18 @@ test('탑승 화면에서 대기자와 탑승자가 각각 표시된다', () => 
   expect(html).not.toContain('지수 · 하린 태우기')
 })
 
+test('같은 층에서 하차하면 대기자 목록과 문 앞 전신 이미지가 다시 표시된다', () => {
+  const boarded: State = { ...state, floor: 90, phase: 'boarding', aboard: ['family'] }
+  const removed = gameReducer(boarded, { type: 'toggle', id: 'family' })
+  const html = renderToStaticMarkup(<FloorControl state={removed} onDepart={noop}>
+    <Boarding state={removed} onToggle={noop} />
+  </FloorControl>)
+  expect(html).toContain('지수 · 하린 태우기')
+  expect(html).toContain('door-character-full')
+  expect(html).not.toContain('지수 · 하린 내리기')
+  expect(html).not.toContain('남겨진 사람')
+})
+
 test('숫자 조작판은 다음 층만 확인하며 과적 상태에서는 출발을 막는다', () => {
   expect(canConfirmFloor('', 80, false)).toBe(true)
   expect(canConfirmFloor('80', 80, false)).toBe(true)

@@ -14,6 +14,7 @@ export type State = {
   durability: number
   ambushed: boolean
   left: Id[]
+  disembarked: Id[]
   aboard: Id[]
   chats: Record<Id, Message[]>
   found: Id[]
