@@ -16,7 +16,7 @@ import { Cabin360 } from './components/Cabin360'
 import { FloorControl } from './components/FloorControl'
 import { advanceCamera, cameraViewAt, canLookAround, FRONT_VIEW } from './game/camera'
 import { animateTransit } from './game/transit'
-import { useSoundEffects } from './game/sound'
+import { useGameAudio } from './game/sound'
 
 export default function App({ requestChat = previewChat, cameraPreview = false }: {
   requestChat?: ChatClient
@@ -34,7 +34,7 @@ export default function App({ requestChat = previewChat, cameraPreview = false }
   const targetView = useRef(FRONT_VIEW)
   const frame = useRef<number | null>(null)
   const canLook = cameraPreview || canLookAround(state.phase)
-  useSoundEffects(state.phase, !cameraPreview && !exited)
+  useGameAudio(state.phase, !cameraPreview && !exited)
 
   useEffect(() => () => {
     if (frame.current !== null) cancelAnimationFrame(frame.current)
