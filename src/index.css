@@ -185,15 +185,7 @@ meter::-moz-meter-bar { background: #d9a561; }
 .floor-keypad button:active:not(:disabled) { background: #fff5; }
 .floor-keypad button:disabled { background: #0007; opacity: 1; }
 .floor-control-status { position: absolute; top: 60.4%; left: 70%; width: 12%; padding: .3rem; text-align: center; font-size: 1cqw; color: #fff; background: #111d; }
-.status-hud { position: absolute; top: 3%; left: 3%; width: min(20%, 220px); display: grid; gap: .55rem; padding: .65rem .8rem; color: #eee; background: #0c0c0c99; border: 1px solid #fff2; border-radius: 3px; }
-.status-hud .gauge-label { font-size: clamp(.65rem, 1.05cqw, .9rem); }
-.status-hud .gauge-label strong { font-size: inherit; }
-.status-hud meter { height: .45rem; accent-color: #d4d4d4; }
-.status-hud meter::-webkit-meter-bar { background: #414141; }
-.status-hud meter::-webkit-meter-optimum-value { background: #d4d4d4; }
-.status-hud meter::-moz-meter-bar { background: #d4d4d4; }
-.status-hud .warning meter::-webkit-meter-optimum-value { background: #de8585; }
-.status-hud .warning meter::-moz-meter-bar { background: #de8585; }
+.floor-control-scene .onemf-hud { position: absolute; top: 3%; left: 3%; }
 .game-overlay { position: absolute; left: 3%; bottom: 3%; width: min(64%, 720px); max-height: 78%; overflow-y: auto; padding: clamp(.6rem,1.4cqw,1rem); background: #151515e8; border: 1px solid #ffffff30; border-radius: 4px; color: #eee; }
 [data-phase='interview'] .game-overlay { left: 51%; bottom: 2%; transform: translateX(-50%); width: min(73%, 900px); max-height: 43%; padding: 0; background: transparent; border: 0; }
 .interview-dialogue {
@@ -222,7 +214,7 @@ meter::-moz-meter-bar { background: #d9a561; }
 .game-overlay .interview-dialogue .question-form button:hover:not(:disabled) { background: #4a4b42; border-color: #bbb6a5; }
 @media (max-width: 700px) {
   [data-phase='interview'] .game-overlay { left: 50%; width: 92%; max-height: 62%; }
-  .status-hud { padding: .35rem; gap: .25rem; width: 26%; }
+  .floor-control-scene .onemf-hud { padding: .35rem; gap: .25rem; inline-size: min(13rem, 32%); }
 }
 .game-overlay .phase-panel { padding: 0; gap: .55rem; }
 .game-overlay h2 { font-size: 1.2rem; }

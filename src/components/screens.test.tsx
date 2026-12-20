@@ -78,8 +78,9 @@ test('숫자 조작판은 다음 층만 확인하며 과적 상태에서는 출�
   const html = renderToStaticMarkup(<FloorControl state={{ ...state, floor: 80, phase: 'boarding', durability: 15, aboard: ['family', 'doctor'] }} onDepart={noop} />)
   expect(html).toContain('/images/ui/elevator-panel.png')
   expect(html).toContain('B60')
-  expect(html).toContain('aria-label="승강기 하중과 내구도"')
+  expect(html).toContain('aria-label="엘리베이터 상태"')
   expect(html).toContain('190 / 180 kg')
+  expect(html).toContain('aria-valuetext="190 kg, 허용 하중 180 kg, 허용 하중 초과"')
   expect(html).toMatch(/aria-label="OK 출발" disabled/)
 })
 
