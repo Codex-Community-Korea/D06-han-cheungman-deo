@@ -1,7 +1,8 @@
 import type { State } from '../types'
 import { waitingPassengers } from '../game/reducer'
 import { weights } from '../game/roster'
-import { characters } from './charactersPreview'
+import { characters } from '../data/characters'
+import { eventText } from '../data/events'
 import { Portrait } from './Portrait'
 
 export function Profiles({ state, onNext }: { state: State; onNext: () => void }) {
@@ -23,7 +24,7 @@ export function Profiles({ state, onNext }: { state: State; onNext: () => void }
           </li>
         ))}
       </ul>
-      {waiting.includes('criminal') && <p className="notice">최무혁을 노리는 사람이 있다는 소문이 들립니다.</p>}
+      {waiting.includes('criminal') && <p className="notice">{eventText.criminalWarning}</p>}
       <div className="actions"><button className="primary" onClick={onNext}>면담 시작</button></div>
     </section>
   )

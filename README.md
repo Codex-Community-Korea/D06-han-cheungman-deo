@@ -6,4 +6,21 @@
 |---|---|---|
 | D조 | D06 | 한 층만 더 |
 
-이 저장소에 팀의 게임 소스를 올려 주세요.
+## 개발 환경
+
+Node.js 24 권장.
+
+```bash
+npm ci
+npm run dev
+```
+
+- 빌드: `npm run build`
+- 린트: `npm run lint`
+- 테스트: `npm test`
+
+게임 엔진과 화면은 준비되어 있으며, AI 서버 및 에셋 연결은 후속 팀 작업이다.
+
+- [프로젝트 구조 및 담당](docs/architecture.md)
+- [개발 브랜치](docs/branches.md)
+- [GitHub 협업 규칙](docs/github_rule.md)

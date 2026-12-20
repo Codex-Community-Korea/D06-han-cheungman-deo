@@ -1,5 +1,5 @@
 import type { Id } from '../types'
-import { characters } from './charactersPreview'
+import { characters } from '../data/characters'
 
 export function Portrait({ id }: { id: Id }) {
   const character = characters[id]

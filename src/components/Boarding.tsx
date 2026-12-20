@@ -2,7 +2,7 @@ import type { Id, State } from '../types'
 import { waitingPassengers } from '../game/reducer'
 import { canDepart } from '../game/load'
 import { weights } from '../game/roster'
-import { characters } from './charactersPreview'
+import { characters } from '../data/characters'
 
 type Props = {
   state: State

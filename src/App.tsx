@@ -6,15 +6,15 @@ import { Title } from './components/Title'
 import { GameHud } from './components/GameHud'
 import { Profiles } from './components/Profiles'
 import { Interview } from './components/Interview'
-import type { ChatClient } from './components/Interview'
+import type { ChatClient } from './ai/client'
+import { previewChat } from './ai/fallback'
+import { eventText } from './data/events'
 import { Boarding } from './components/Boarding'
 import { CableEvent } from './components/CableEvent'
 import { FinalChoice } from './components/FinalChoice'
 import { Ending } from './components/Ending'
 import { Cabin360 } from './components/Cabin360'
 import { advanceCamera, cameraViewAt, canLookAround, FRONT_VIEW } from './game/camera'
-
-const previewChat: ChatClient = async () => ({ reply: '지금은 답하기 어렵습니다.', revealed: false })
 
 export default function App({ requestChat = previewChat, cameraPreview = false }: {
   requestChat?: ChatClient
@@ -89,7 +89,7 @@ export default function App({ requestChat = previewChat, cameraPreview = false }
         {state.phase === 'title' ? <Title onStart={next} /> : (
           <>
             <GameHud state={state} />
-            {state.floor === 50 && state.ambushed && <p className="notice" role="alert">습격 발생 · 내구도 15 감소</p>}
+            {state.floor === 50 && state.ambushed && <p className="notice" role="alert">{eventText.ambush}</p>}
             {state.phase === 'profiles' && <Profiles state={state} onNext={next} />}
             {state.phase === 'interview' && <Interview state={state} requestChat={requestChat} onAnswer={answer} onNext={next} preview={requestChat === previewChat} />}
             {state.phase === 'boarding' && <Boarding state={state} onToggle={toggle} onDepart={() => depart()} />}

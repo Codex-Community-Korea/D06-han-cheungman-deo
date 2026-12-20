@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import type { ChatRequest, ChatResponse, Id, State } from '../types'
+import type { ChatResponse, Id, State } from '../types'
+import type { ChatClient } from '../ai/client'
+import { fallbackReply } from '../ai/fallback'
 import { remainingQuestions, waitingPassengers } from '../game/reducer'
-import { characters } from './charactersPreview'
+import { characters } from '../data/characters'
 import { Portrait } from './Portrait'
-
-export type ChatClient = (request: ChatRequest) => Promise<ChatResponse>
 
 type Props = {
   state: State
@@ -44,7 +44,7 @@ export function Interview({ state, requestChat, onAnswer, onNext, preview }: Pro
       onAnswer(active, content, answer)
       setQuestion('')
     } catch {
-      setError('“지금은 답하기 어렵습니다.” 응답이 끊겼습니다. 질문 횟수는 유지됩니다.')
+      setError(`“${fallbackReply}” 응답이 끊겼습니다. 질문 횟수는 유지됩니다.`)
     } finally {
       inFlight.current = false
       setPending(false)
