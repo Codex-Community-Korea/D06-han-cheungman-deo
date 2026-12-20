@@ -23,8 +23,8 @@ function travel(state: State, ambushRoll = 1): State {
 
 function reachB20(ambushRoll = 1, mechanic = true, criminal = true): State {
   const start = gameReducer(createInitialState(), { type: 'next' })
-  const b100 = board(start, 'family')
-  const b80 = board(travel(b100), 'doctor')
+  const b90 = board(travel(start), 'family')
+  const b80 = board(travel(b90), 'doctor')
   const b60 = board(travel(b80), ...(mechanic ? ['mechanic' as const] : []))
   const b50 = board(travel(b60), 'mother')
   const b40 = board(travel(b50), ...(criminal ? ['criminal' as const] : []))
@@ -96,9 +96,9 @@ describe('게임 진행', () => {
 
   test('현재 층 대기자만 태울 수 있고 하차하거나 남겨진 인물은 다시 태울 수 없다', () => {
     const start = apply(createInitialState(), { type: 'next' })
-    const b100 = board(start, 'family', 'elder')
-    expect(b100.aboard).toEqual(['family'])
-    const removed = apply(b100, { type: 'toggle', id: 'family' })
+    const b90 = board(travel(start), 'family', 'elder')
+    expect(b90.aboard).toEqual(['family'])
+    const removed = apply(b90, { type: 'toggle', id: 'family' })
     expect(apply(removed, { type: 'toggle', id: 'family' })).toBe(removed)
     const b80 = travel(removed)
     expect(b80.left).toEqual(['family'])
@@ -108,9 +108,9 @@ describe('게임 진행', () => {
   })
 
   test('여섯 정차 층에서 한 팀씩 등장하고 면담할 수 있다', () => {
-    let state = apply(createInitialState(), { type: 'next' })
+    let state = travel(apply(createInitialState(), { type: 'next' }))
     const route = [
-      [100, 'family'], [80, 'doctor'], [60, 'mechanic'],
+      [90, 'family'], [80, 'doctor'], [60, 'mechanic'],
       [50, 'mother'], [40, 'criminal'], [20, 'elder'],
     ] as const
     for (const [floor, id] of route) {
@@ -130,21 +130,25 @@ describe('게임 진행', () => {
 
   test('출발 중 면담할 수 없으며 도착 후 문 열림에서 자동 면담으로 진행한다', () => {
     const start = apply(createInitialState(), { type: 'next' })
-    const moving = depart(board(start, 'family'))
-    expect(moving).toMatchObject({ phase: 'transit', fromFloor: 100, floor: 80 })
-    const question: Action = { type: 'asked', characterId: 'doctor', question: '질문', reply: '답', revealed: false }
+    expect(start).toMatchObject({ phase: 'intro', floor: 100, aboard: [] })
+    expect(waitingPassengers(start)).toEqual([])
+    expect(apply(start, { type: 'toggle', id: 'family' })).toBe(start)
+    const moving = depart(start)
+    expect(moving).toMatchObject({ phase: 'transit', fromFloor: 100, floor: 90 })
+    const question: Action = { type: 'asked', characterId: 'family', question: '질문', reply: '답', revealed: false }
+    expect(apply(start, question)).toBe(start)
     expect(apply(moving, question)).toBe(moving)
     const arrival = apply(moving, { type: 'next' })
-    expect(arrival).toMatchObject({ phase: 'profiles', fromFloor: null, floor: 80 })
+    expect(arrival).toMatchObject({ phase: 'profiles', fromFloor: null, floor: 90 })
     expect(apply(arrival, question)).toBe(arrival)
     const interview = apply(arrival, { type: 'next' })
     expect(interview.phase).toBe('interview')
-    expect(apply(interview, question).chats.doctor).toHaveLength(2)
+    expect(apply(interview, question).chats.family).toHaveLength(2)
   })
 })
 
 test('캐릭터별 세 번의 질문과 공개 정보만 기록한다', () => {
-  const interview = apply(createInitialState(), { type: 'next' }, { type: 'next' })
+  const interview = apply(travel(apply(createInitialState(), { type: 'next' })), { type: 'next' })
   const asked: Action = { type: 'asked', characterId: 'family', question: '질문', reply: '답', revealed: true }
   expect(apply(interview, { ...asked, characterId: 'elder' })).toBe(interview)
   expect(apply(interview, { ...asked, characterId: 'doctor' })).toBe(interview)

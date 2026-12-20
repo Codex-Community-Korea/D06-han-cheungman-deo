@@ -104,6 +104,11 @@ export default function App({ requestChat = previewChat, cameraPreview = false }
           onLookAround={canLook ? () => { resetView(); setLooking(true) } : undefined}>
           {state.phase !== 'profiles' && state.phase !== 'transit' && <div className="game-overlay">
             {state.floor === AMBUSH_FLOOR && state.ambushed && <p className="notice" role="alert">{eventText.ambush}</p>}
+            {state.phase === 'intro' && <section className="interview-dialogue" aria-label="운전자의 독백">
+              <span className="dialogue-clue">B100 · 운전자</span>
+              <blockquote>한 층만 더 올라가면… 누군가는 기다리고 있겠지. 어떻게든 지상까지 가야 해.</blockquote>
+              <p className="dialogue-clue">조작판의 OK 버튼을 눌러 운행을 시작하세요.</p>
+            </section>}
             {state.phase === 'interview' && <Interview state={state} requestChat={requestChat} onAnswer={answer} onNext={next} preview={requestChat === previewChat} />}
             {state.phase === 'boarding' && <Boarding state={state} onToggle={toggle} />}
             {state.phase === 'cable' && <CableEvent state={state} onNext={next} />}

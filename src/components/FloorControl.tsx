@@ -21,7 +21,7 @@ export function FloorControl({ state, hidden, onDepart, onLookAround, children }
   const [entry, setEntry] = useState({ floor: state.floor, value: '' })
   const input = entry.floor === state.floor ? entry.value : ''
   const destination = nextFloor(state.floor)
-  const active = state.phase === 'boarding' || state.phase === 'final'
+  const active = state.phase === 'intro' || state.phase === 'boarding' || state.phase === 'final'
   const open = state.phase === 'profiles' || state.phase === 'interview' || state.phase === 'boarding'
   const focus = state.phase === 'interview'
   const activeCharacter = open ? waitingPassengers(state)[0] : undefined
@@ -41,10 +41,11 @@ export function FloorControl({ state, hidden, onDepart, onLookAround, children }
     return () => { cancelled = true }
   }, [bustPath])
   const valid = canConfirmFloor(input, destination, !active || !canDepart(state))
-  const label = (active && destination !== undefined ? destination : state.floor)
+  const label = (active && state.phase !== 'intro' && destination !== undefined ? destination : state.floor)
   const floorLabel = label === 1 ? '1F' : `B${label}`
   const backgroundFloor = state.phase === 'transit' ? state.fromFloor ?? state.floor : state.floor
-  const background = `/images/backgrounds/${backgroundFloor === 1 ? '1층' : `B${backgroundFloor}`}.png`
+  // B90 전용 배경이 준비될 때까지 B80 배경을 사용한다.
+  const background = `/images/backgrounds/${backgroundFloor === 1 ? '1층' : `B${backgroundFloor === 90 ? 80 : backgroundFloor}`}.png`
   const digits = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
   const digitInput = (digit: string) => setEntry(previous => ({
     floor: state.floor, value: ((previous.floor === state.floor ? previous.value : '') + digit).slice(0, 3),
@@ -74,8 +75,8 @@ export function FloorControl({ state, hidden, onDepart, onLookAround, children }
             <img className="door-left" src="/images/ui/elevator-panel.png" alt="" width={1670} height={942} />
             <img className="door-right" src="/images/ui/elevator-panel.png" alt="" width={1670} height={942} />
           </div>
-          <div className="floor-control-display" aria-label={active ? '다음 정차층' : '현재 층'}>
-            <img src={`/images/ui/floor-displays/destination/${floorLabel}.png`} alt={floorLabel} width={140} height={124} />
+          <div className="floor-control-display" aria-label={active && state.phase !== 'intro' ? '다음 정차층' : '현재 층'}>
+            {label === 90 ? <strong>B90</strong> : <img src={`/images/ui/floor-displays/destination/${floorLabel}.png`} alt={floorLabel} width={140} height={124} />}
           </div>
           <div className="floor-control-input" aria-live="polite" aria-label="입력한 층">
             {active ? input || destination : state.phase === 'transit' ? '이동 중' : ''}
@@ -90,7 +91,7 @@ export function FloorControl({ state, hidden, onDepart, onLookAround, children }
           </div>}
           {active && !valid && (
             <p className="floor-control-status" role="alert">
-              {!canDepart(state) ? '허용 하중 초과' : `${floorLabel} 입력 필요`}
+              {!canDepart(state) ? '허용 하중 초과' : `${destination === 1 ? '1F' : `B${destination}`} 입력 필요`}
             </p>
           )}
           {onLookAround && <button className="camera-controls" type="button" onClick={onLookAround}>주변 보기</button>}

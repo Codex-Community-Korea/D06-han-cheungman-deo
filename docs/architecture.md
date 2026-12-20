@@ -23,7 +23,8 @@ Vite, React, TypeScript, Vitest, OpenAI API (Vite 개발 서버 경유). DB와 �
 ## 화면
 | 화면 | 플레이어가 하는 일 | 다음 |
 |---|---|---|
-| Title | 시작, 도감 열기 | Profiles |
+| Title | 시작, 도감 열기 | Intro |
+| Intro | B100에서 운전자 독백 후 OK 버튼으로 출발 | Transit |
 | Transit | 승강기 이동 및 문 닫힘 | 도착 시 Profiles 또는 CableEvent/Ending |
 | Profiles | 정면에서 문 열림 후 자동 면담 | Interview |
 | Interview | 현재 층 인물에게 최대 3번 질문 (건너뛰기 가능) | Boarding |
@@ -58,7 +59,8 @@ Vite, React, TypeScript, Vitest, OpenAI API (Vite 개발 서버 경유). DB와 �
 ## 층별 탑승
 | 층 | 일 | 새 대기자 | 모두 태웠을 때 누적 |
 |---|---|---|---|
-| B100 | 시작 | 가족 | 110kg |
+| B100 | 시작, 독백 | 없음 | 0kg |
+| B90 | 첫 정차 (임시) | 가족 | 110kg |
 | B80 | 정차 | 의사 | 190kg |
 | B60 | 정차 | 정비공 | 295kg |
 | B50 | 정차 | 윤서 어머니 | 355kg |
@@ -67,14 +69,14 @@ Vite, React, TypeScript, Vitest, OpenAI API (Vite 개발 서버 경유). DB와 �
 | B10 | 케이블 손상, 최종 선택 | 없음 | |
 | 1F | 도착, 엔딩 | | |
 
-- 가족은 B100에만 있고, 어느 층에서든 내릴 수 있다. 한 번 내린 인물은 다시 타지 못한다.
+- 가족은 B90에만 있고, 어느 층에서든 내릴 수 있다. 한 번 내린 인물은 다시 타지 못한다. B90은 전용 배경과 층 표시가 준비되기 전까지 B80 배경과 텍스트 층 표시를 사용한다.
 - 범죄자를 태우기 전에 그를 노리는 사람이 있다는 단서를 보여 준다.
 - 시연용으로 `VITE_FORCE_AMBUSH=true`를 설정하면 무혁이 탑승 중인 경우 반드시 사건이 발생한다.
 
 ## 상태
-    Phase = 'title' | 'transit' | 'profiles' | 'interview' | 'boarding' | 'cable' | 'final' | 'ending'
+    Phase = 'title' | 'intro' | 'transit' | 'profiles' | 'interview' | 'boarding' | 'cable' | 'final' | 'ending'
     Id    = 'family' | 'doctor' | 'mechanic' | 'elder' | 'mother' | 'criminal'
-    State = { phase, floor: 100 | 80 | 60 | 50 | 40 | 20 | 10 | 1, fromFloor: Floor | null, durability, ambushed: boolean, left: Id[], aboard: Id[], chats: Record<Id, Message[]>, found: Id[] }
+    State = { phase, floor: 100 | 90 | 80 | 60 | 50 | 40 | 20 | 10 | 1, fromFloor: Floor | null, durability, ambushed: boolean, left: Id[], aboard: Id[], chats: Record<Id, Message[]>, found: Id[] }
     Action = next | toggle(id) | asked(characterId, question, reply, revealed) | depart(ambushRoll, force) | restart
 
 남은 질문 수 = 3 - 해당 대화의 사용자 메시지 수

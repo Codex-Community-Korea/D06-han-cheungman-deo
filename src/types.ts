@@ -1,5 +1,5 @@
-export type Phase = 'title' | 'transit' | 'profiles' | 'interview' | 'boarding' | 'cable' | 'final' | 'ending'
-export type Floor = 100 | 80 | 60 | 50 | 40 | 20 | 10 | 1
+export type Phase = 'title' | 'intro' | 'transit' | 'profiles' | 'interview' | 'boarding' | 'cable' | 'final' | 'ending'
+export type Floor = 100 | 90 | 80 | 60 | 50 | 40 | 20 | 10 | 1
 export type Id = 'family' | 'doctor' | 'mechanic' | 'elder' | 'mother' | 'criminal'
 
 export type Message = {

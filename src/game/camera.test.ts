@@ -23,6 +23,7 @@ test('층 도착, 문 열림, 면담과 케이블 사건에서는 정면 고정'
   expect(canLookAround('profiles')).toBe(false)
   expect(canLookAround('interview')).toBe(false)
   expect(canLookAround('cable')).toBe(false)
+  expect(canLookAround('intro')).toBe(true)
   expect(canLookAround('transit')).toBe(true)
   expect(canLookAround('boarding')).toBe(true)
   expect(canLookAround('final')).toBe(true)

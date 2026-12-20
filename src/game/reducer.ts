@@ -31,7 +31,7 @@ export function gameReducer(state: State, action: Action): State {
     case 'next':
       switch (state.phase) {
         case 'title':
-          return { ...state, phase: 'profiles' }
+          return { ...state, phase: 'intro' }
         case 'transit':
           if (state.floor === 1) return { ...state, phase: 'profiles', fromFloor: null }
           if (state.floor === CABLE_FLOOR) {
@@ -105,7 +105,7 @@ export function gameReducer(state: State, action: Action): State {
           : { ...state, phase: 'ending' }
       }
 
-      if (state.phase !== 'boarding' || !canDepart(state)) return state
+      if ((state.phase !== 'boarding' && state.phase !== 'intro') || !canDepart(state)) return state
       const left = [...state.left, ...waitingPassengers(state)]
 
       const floor = nextFloor(state.floor)
