@@ -12,9 +12,10 @@ export function canConfirmFloor(input: string, destination: Floor | undefined, d
   return !disabled && destination !== undefined && (input === '' || Number(input) === destination)
 }
 
-export function FloorControl({ state, input, onInput, hidden, onDepart, onLookAround, children }: {
+export function FloorControl({ state, input, travelFloor, onInput, hidden, onDepart, onLookAround, children }: {
   state: State
   input: string
+  travelFloor?: number
   onInput: (value: string) => void
   hidden?: boolean
   onDepart: () => void
@@ -72,7 +73,7 @@ export function FloorControl({ state, input, onInput, hidden, onDepart, onLookAr
             <img className="door-left" src="/images/backgrounds/ele_front.png" alt="" width={1254} height={1254} />
             <img className="door-right" src="/images/backgrounds/ele_front.png" alt="" width={1254} height={1254} />
           </div>
-          <FloorDisplay state={state} input={input} />
+          <FloorDisplay state={state} input={input} travelFloor={travelFloor} />
           {active && <div className="floor-keypad">
             {digits.map(digit => (
               <button key={digit} type="button" aria-label={digit} onClick={() => digitInput(digit)} />

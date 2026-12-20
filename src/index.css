@@ -37,7 +37,7 @@ h2 { font-size: clamp(1.4rem, 3vw, 1.85rem); letter-spacing: -.04em; }
 h3 { font-size: 1rem; }
 p { line-height: 1.7; }
 
-.game-shell { position: relative; isolation: isolate; display: grid; place-items: center; min-height: 100dvh; background: #080808; color: #eee; --ink: #eee; --muted: #aaa; --line: #555; --panel: #252525; --danger: #ffb5b5; }
+.game-shell { position: relative; isolation: isolate; display: grid; place-items: center; min-height: 100dvh; background: #080808; color: #eee; --ink: #eee; --muted: #aaa; --line: #555; --panel: #252525; --danger: #ffb5b5; --travel-x: 0px; --travel-y: 0px; --travel-shaft-y: 0px; }
 .game-shell .cabin-360 { --cabin-front-image: url('/images/backgrounds/ele_front.png'); }
 .game-shell[data-looking='true'] { background: transparent; }
 .camera-controls {
@@ -85,7 +85,7 @@ p { line-height: 1.7; }
   background: repeating-linear-gradient(90deg, #392d23 0 6px, #211c17 6px 24%, #46362a 24% 25%);
   backface-visibility: hidden;
 }
-.cube-front { transform: translateZ(calc(var(--cube-size) / -2)); background: var(--cabin-front-image) center / 100% 100% no-repeat; background-color: #111; }
+.cube-front { transform: translateZ(calc(var(--cube-size) / -2)); background: var(--cabin-front-image) center / 100% 100% no-repeat, var(--shaft-image, none) center / auto 150% no-repeat; background-color: #111; }
 .cube-right { transform: rotateY(-90deg) translateZ(calc(var(--cube-size) / -2)); background: url('/images/backgrounds/ele_right.png') center / 100% 100% no-repeat; }
 .cube-back { transform: rotateY(180deg) translateZ(calc(var(--cube-size) / -2)); background: url('/images/backgrounds/ele_back.png') center / 100% 100% no-repeat; }
 .cube-left { transform: rotateY(90deg) translateZ(calc(var(--cube-size) / -2)); background: url('/images/backgrounds/ele_left.png') center / 100% 100% no-repeat; }
@@ -160,6 +160,9 @@ meter::-moz-meter-bar { background: #d9a561; }
 .floor-control-scene[data-focus='true'] .floor-camera::after { opacity: 1; }
 .floor-control-scene img { display: block; width: 100%; height: auto; }
 .floor-control-scene .floor-background, .floor-control-scene .door-background { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+[data-phase='transit'] .floor-camera, [data-phase='transit'] .cabin-360 { translate: var(--travel-x, 0px) var(--travel-y, 0px); scale: 1.008; }
+[data-phase='transit'] .floor-background, [data-phase='transit'] .door-background { transform: translateY(var(--travel-shaft-y, 0px)) scale(1.3); }
+[data-phase='transit'] .cube-front { background-position: center, center calc(50% + var(--travel-shaft-y, 0px)); }
 /* 정사각형 정면 이미지를 동일한 위치에서 잘라 문과 조작판의 좌표를 맞춘다. */
 .floor-control-scene .elevator-art, .doorway .door-left, .doorway .door-right { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 34.4%; }
 .doorway { position: absolute; inset: 0; clip-path: inset(0 30% 0 23%); background: #0b0b0b; pointer-events: none; }
@@ -234,6 +237,8 @@ meter::-moz-meter-bar { background: #d9a561; }
 .game-overlay button:focus-visible, .game-overlay input:focus-visible, .floor-keypad button:focus-visible { outline-color: white; }
 @media (prefers-reduced-motion: reduce) {
   .doorway img, .floor-camera, .floor-camera::after, .elevator-art { transition: none; animation: none; }
+  [data-phase='transit'] .floor-camera, [data-phase='transit'] .cabin-360 { scale: none; }
+  [data-phase='transit'] .floor-background, [data-phase='transit'] .door-background { transform: none; }
 }
 .character-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 1rem; padding: 0; list-style: none; align-items: stretch; }
 .character-card { display: flex; flex-direction: column; background: var(--panel); border: 1px solid #5d4329; border-radius: 5px; overflow: hidden; }

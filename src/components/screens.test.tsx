@@ -106,7 +106,11 @@ test('조작 화면과 주변 보기에서 같은 층수와 입력값을 메인 
   }
   const moving: State = { ...intro, phase: 'transit', fromFloor: 100, floor: 80 }
   const cabin = renderToStaticMarkup(<Cabin360 cubeRef={null} state={moving} input="" />)
-  expect(cabin).toContain('B80.png')
+  expect(cabin).toContain('B100.png')
+  const passing = renderToStaticMarkup(<Cabin360 cubeRef={null} state={moving} input="" travelFloor={91} />)
+  expect(passing).toContain('<strong>B91</strong>')
+  const arrived = renderToStaticMarkup(<Cabin360 cubeRef={null} state={moving} input="" travelFloor={80} />)
+  expect(arrived).toContain('B80.png')
 })
 
 test('도착 직후 원본 승강기 전체 화면을 사용하고 면담 중 출발 버튼을 숨긴다', () => {
