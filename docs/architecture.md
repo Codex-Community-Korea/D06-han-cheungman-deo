@@ -1,7 +1,7 @@
 # 한 층만 더 (One More Floor): 설계 및 개발 구조
 
 ## 개요
-선택 중심 웹 게임. 핵전쟁 이후 지하 대피소에서 마지막 승강기를 운전하며 누구를 태우고 무엇을 남길지 정한다. 인물은 여섯 팀이며 층마다 나타난다. 인물 설정은 `storytelling/characters.md`를 따른다. 인물마다 질문을 3번 할 수 있고 AI가 그 인물로서 답한다. 한 판은 약 10분이다.
+선택 중심 웹 게임. 핵전쟁 이후 지하 대피소에서 마지막 승강기를 운전하며 누구를 태우고 무엇을 남길지 정한다. 인물은 여섯 팀이며 각 정차 층에 한 팀씩 나타난다. 인물 설정은 `storytelling/characters.md`를 따른다. 현재 층 인물에게 질문을 3번 할 수 있고 AI가 그 인물로서 답한다. 한 판은 약 10분이다.
 
 ## 기능
 | 기능 | 설명 | 우선순위 |
@@ -22,9 +22,10 @@ Vite, React, TypeScript, Vitest, OpenAI API (Vite 개발 서버 경유). DB와 �
 | 화면 | 플레이어가 하는 일 | 다음 |
 |---|---|---|
 | Title | 시작, 도감 열기 | Profiles |
-| Profiles | 이번 층 대기자 카드 읽기 | Interview |
-| Interview | 인물을 골라 최대 3번 질문 (건너뛰기 가능) | Boarding |
-| Boarding | 인물 태우기·내리기 | 다음 층 Profiles (B50 뒤에는 CableEvent) |
+| Transit | 승강기 이동 및 문 닫힘 | 도착 시 Profiles 또는 CableEvent/Ending |
+| Profiles | 정면에서 문 열림 후 자동 면담 | Interview |
+| Interview | 현재 층 인물에게 최대 3번 질문 (건너뛰기 가능) | Boarding |
+| Boarding | 인물 태우기·내리기 | Transit |
 | CableEvent | B25에서 줄어든 한도 확인 | FinalChoice |
 | FinalChoice | 한도 안으로 내리고 출발, 또는 하중 초과 강제 출발 | Ending |
 | Ending | 무사 도착 또는 추락, 다시 하기 | Title |
@@ -55,8 +56,11 @@ Vite, React, TypeScript, Vitest, OpenAI API (Vite 개발 서버 경유). DB와 �
 ## 층별 탑승
 | 층 | 일 | 새 대기자 | 모두 태웠을 때 누적 |
 |---|---|---|---|
-| B100 | 시작 | 가족, 의사, 정비공 | 295kg |
-| B75 | 정차 | 윤서 어머니, 범죄자 | 425kg |
+| B100 | 시작 | 가족 | 110kg |
+| B90 | 정차 | 의사 | 190kg |
+| B80 | 정차 | 정비공 | 295kg |
+| B75 | 정차 | 윤서 어머니 | 355kg |
+| B65 | 정차 | 범죄자 | 425kg |
 | B50 | 정차. 범죄자가 타 있으면 50%로 무혁 사건 | 노인 | 480kg |
 | B25 | 케이블 손상, 최종 선택 | 없음 | |
 | 1F | 도착, 엔딩 | | |
@@ -66,9 +70,9 @@ Vite, React, TypeScript, Vitest, OpenAI API (Vite 개발 서버 경유). DB와 �
 - 시연용으로 `VITE_FORCE_AMBUSH=true`를 설정하면 무혁이 탑승 중인 경우 반드시 사건이 발생한다.
 
 ## 상태
-    Phase = 'title' | 'profiles' | 'interview' | 'boarding' | 'cable' | 'final' | 'ending'
+    Phase = 'title' | 'transit' | 'profiles' | 'interview' | 'boarding' | 'cable' | 'final' | 'ending'
     Id    = 'family' | 'doctor' | 'mechanic' | 'elder' | 'mother' | 'criminal'
-    State = { phase, floor: 100 | 75 | 50 | 25 | 1, durability, ambushed: boolean, left: Id[], aboard: Id[], chats: Record<Id, Message[]>, found: Id[] }
+    State = { phase, floor: 100 | 90 | 80 | 75 | 65 | 50 | 25 | 1, fromFloor: Floor | null, durability, ambushed: boolean, left: Id[], aboard: Id[], chats: Record<Id, Message[]>, found: Id[] }
     Action = next | toggle(id) | asked(characterId, question, reply, revealed) | depart(ambushRoll, force) | restart
 
 남은 질문 수 = 3 - 해당 대화의 사용자 메시지 수
@@ -121,6 +125,7 @@ One-More-Floor/
     ├── components/          (A)
     │   ├── Title.tsx
     │   ├── Profiles.tsx
+    │   ├── Transit.tsx
     │   ├── Interview.tsx
     │   ├── Boarding.tsx
     │   ├── CableEvent.tsx
@@ -150,9 +155,9 @@ One-More-Floor/
 
 ## 팀 작업 연결
 
-- `server/chatApi.ts`에는 Vite 개발 서버의 `POST /api/chat` 연결 지점이 준비되어 있다. B 담당은 요청 검증과 OpenAI 응답 생성 로직을 구현한다. 구현 전에는 HTTP 501을 반환한다.
-- `server/prompts.ts`에 인물별 비공개 프롬프트를 작성한다.
-- `src/ai/client.ts`는 대화 요청과 응답 검증을 처리한다. 서버 구현 이후 `.env`의 `VITE_USE_CHAT_API=true`를 설정하고 개발 서버를 재시작한다.
+- `server/chatApi.ts`는 Vite 개발 서버의 `POST /api/chat` 요청을 검증하고 OpenAI Responses API에서 구조화된 답변을 받는다.
+- `server/prompts.ts`는 인물별 비공개 프롬프트를 관리한다.
+- `src/ai/client.ts`는 대화 요청과 응답 검증을 처리한다. `.env`의 `OPENAI_API_KEY`와 `VITE_USE_CHAT_API=true`를 설정하고 개발 서버를 재시작한다. 기본 모델은 `gpt-6.1-terra`이며 `OPENAI_MODEL`로 변경할 수 있다.
 - `src/data/characters.ts`는 공개 프로필, `events.ts`는 사건 문장, `endings.ts`는 엔딩 문장을 관리한다. 실제 게임 화면에서 이 파일을 참조한다.
 - `public/images/`와 `public/audio/`의 하위 폴더에 제작한 에셋을 배치한다. 캐릭터 이미지는 공개 프로필의 `portrait` 경로를 연결한다.
 - `src/game/codex.ts`는 도감 데이터 형식을 정의한다. 저장 및 도감 화면은 후속 작업이다.

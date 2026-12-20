@@ -4,7 +4,7 @@ export const FRONT_VIEW = { yaw: 0, pitch: 0 }
 export const YAW_LIMIT = 150
 
 export function canLookAround(phase: Phase): boolean {
-  return phase === 'boarding' || phase === 'final'
+  return phase === 'transit' || phase === 'boarding' || phase === 'final'
 }
 
 export function cameraViewAt(x: number, y: number, width: number, height: number) {

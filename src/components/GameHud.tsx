@@ -1,7 +1,6 @@
 import type { State } from '../types'
 import { capacity, currentLoad } from '../game/load'
-
-const floors = [100, 75, 50, 25, 1] as const
+import { floors } from '../game/roster'
 
 export function GameHud({ state }: { state: State }) {
   const limit = capacity(state)
@@ -11,7 +10,7 @@ export function GameHud({ state }: { state: State }) {
   return (
     <header className="game-hud">
       <div className="floor-indicator">
-        <span className="terminal-label">현재 층</span>
+        <span className="terminal-label">{state.phase === 'transit' ? '목적 층' : '현재 층'}</span>
         <strong>{state.floor === 1 ? '1F' : `B${state.floor}`}</strong>
       </div>
       <ol className="floor-track" aria-label="이동 경로">

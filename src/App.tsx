@@ -1,10 +1,11 @@
-import { useEffect, useReducer, useRef, useState } from 'react'
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import type { PointerEvent } from 'react'
 import type { ChatResponse, Id } from './types'
 import { createInitialState, gameReducer } from './game/reducer'
 import { Title } from './components/Title'
 import { GameHud } from './components/GameHud'
 import { Profiles } from './components/Profiles'
+import { Transit } from './components/Transit'
 import { Interview } from './components/Interview'
 import type { ChatClient } from './ai/client'
 import { previewChat } from './ai/fallback'
@@ -32,18 +33,29 @@ export default function App({ requestChat = previewChat, cameraPreview = false }
     if (frame.current !== null) cancelAnimationFrame(frame.current)
   }, [])
 
-  function paintView(view: typeof FRONT_VIEW) {
+  const paintView = useCallback((view: typeof FRONT_VIEW) => {
     currentView.current = view
     if (cube.current) cube.current.style.transform =
       `translateZ(var(--cabin-perspective)) rotateX(${-view.pitch}deg) rotateY(${view.yaw}deg)`
-  }
+  }, [])
 
-  function resetView() {
+  const resetView = useCallback(() => {
     if (frame.current !== null) cancelAnimationFrame(frame.current)
     frame.current = null
     targetView.current = FRONT_VIEW
     paintView(FRONT_VIEW)
-  }
+  }, [paintView])
+
+  useEffect(() => {
+    const duration = state.phase === 'transit' ? 1500 : state.phase === 'profiles' ? 1100 : 0
+    if (!duration) return
+    const timer = window.setTimeout(() => {
+      resetView()
+      setLooking(false)
+      dispatch({ type: 'next' })
+    }, duration)
+    return () => window.clearTimeout(timer)
+  }, [state.phase, resetView])
 
   function animateView() {
     const target = targetView.current
@@ -89,8 +101,9 @@ export default function App({ requestChat = previewChat, cameraPreview = false }
         {state.phase === 'title' ? <Title onStart={next} /> : (
           <>
             <GameHud state={state} />
-            {state.floor === 50 && state.ambushed && <p className="notice" role="alert">{eventText.ambush}</p>}
-            {state.phase === 'profiles' && <Profiles state={state} onNext={next} />}
+            {state.phase !== 'transit' && state.floor === 50 && state.ambushed && <p className="notice" role="alert">{eventText.ambush}</p>}
+            {state.phase === 'transit' && <Transit state={state} />}
+            {state.phase === 'profiles' && <Profiles state={state} />}
             {state.phase === 'interview' && <Interview state={state} requestChat={requestChat} onAnswer={answer} onNext={next} preview={requestChat === previewChat} />}
             {state.phase === 'boarding' && <Boarding state={state} onToggle={toggle} onDepart={() => depart()} />}
             {state.phase === 'cable' && <CableEvent state={state} onNext={next} />}

@@ -1,12 +1,13 @@
 import type { Action, Id, State } from '../types'
 import { resolveEnding } from './ending'
 import { canDepart } from './load'
-import { arrivals } from './roster'
+import { arrivals, floors } from './roster'
 
 export function createInitialState(): State {
   return {
     phase: 'title',
     floor: 100,
+    fromFloor: null,
     durability: 100,
     ambushed: false,
     left: [],
@@ -17,6 +18,7 @@ export function createInitialState(): State {
 }
 
 export function waitingPassengers(state: State): Id[] {
+  if (state.phase === 'transit') return []
   return arrivals[state.floor].filter(id => !state.aboard.includes(id) && !state.left.includes(id))
 }
 
@@ -30,6 +32,18 @@ export function gameReducer(state: State, action: Action): State {
       switch (state.phase) {
         case 'title':
           return { ...state, phase: 'profiles' }
+        case 'transit':
+          if (state.floor === 1) return { ...state, phase: 'ending', fromFloor: null }
+          if (state.floor === 25) {
+            return {
+              ...state, phase: 'cable', fromFloor: null,
+              durability: state.durability - 70 + (state.aboard.includes('mechanic') ? 40 : 0),
+            }
+          }
+          return {
+            ...state, phase: 'profiles', fromFloor: null,
+            durability: state.durability - (state.floor === 50 && state.ambushed ? 15 : 0),
+          }
         case 'profiles':
           return { ...state, phase: 'interview' }
         case 'interview':
@@ -86,36 +100,22 @@ export function gameReducer(state: State, action: Action): State {
       if (state.phase === 'final') {
         const ending = resolveEnding(state)
         if (ending === 'crash' && !action.force) return state
-        return { ...state, phase: 'ending', floor: ending === 'safe' ? 1 : state.floor }
+        return ending === 'safe'
+          ? { ...state, phase: 'transit', floor: 1, fromFloor: state.floor }
+          : { ...state, phase: 'ending' }
       }
 
       if (state.phase !== 'boarding' || !canDepart(state)) return state
       const left = [...state.left, ...waitingPassengers(state)]
 
-      switch (state.floor) {
-        case 100:
-          return { ...state, phase: 'profiles', floor: 75, left }
-        case 75: {
-          const ambushed = state.aboard.includes('criminal') && action.ambushRoll < 0.5
-          return {
-            ...state,
-            phase: 'profiles',
-            floor: 50,
-            left,
-            ambushed,
-            durability: state.durability - (ambushed ? 15 : 0),
-          }
-        }
-        case 50:
-          return {
-            ...state,
-            phase: 'cable',
-            floor: 25,
-            left,
-            durability: state.durability - 70 + (state.aboard.includes('mechanic') ? 40 : 0),
-          }
-        default:
-          return state
+      const floor = floors[floors.indexOf(state.floor) + 1]
+      if (floor === undefined || floor === 1) return state
+
+      return {
+        ...state, phase: 'transit', floor, fromFloor: state.floor, left,
+        ambushed: floor === 50
+          ? state.aboard.includes('criminal') && action.ambushRoll < 0.5
+          : state.ambushed,
       }
     }
 
