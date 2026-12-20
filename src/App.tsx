@@ -96,10 +96,10 @@ export default function App({ requestChat = previewChat, cameraPreview = false }
   return (
     <main className="game-shell" data-phase={cameraPreview ? 'camera-preview' : state.phase} data-looking={looking || cameraPreview}
       onPointerMove={handlePointerMove}>
-      <Cabin360 cubeRef={cube} />
+      {(looking || cameraPreview) && <Cabin360 cubeRef={cube} />}
       {canLook && !cameraPreview && (
         <div className="camera-controls">
-          <button type="button" onClick={() => setLooking(!looking)} aria-pressed={looking}>
+          <button type="button" onClick={() => { resetView(); setLooking(!looking) }} aria-pressed={looking}>
             {looking ? '조작 화면으로 돌아가기' : '주변 보기'}
           </button>
         </div>

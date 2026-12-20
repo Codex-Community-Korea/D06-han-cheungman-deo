@@ -81,6 +81,7 @@ test('면담 단계에서만 캐릭터 집중 연출을 활성화한다', () => 
   const interview = renderToStaticMarkup(<FloorControl state={{ ...state, phase: 'interview' }} onDepart={noop} />)
   const boarding = renderToStaticMarkup(<FloorControl state={{ ...state, phase: 'boarding' }} onDepart={noop} />)
   expect(interview).toContain('data-focus="true"')
+  expect(interview).toContain('family-bust.png')
   expect(boarding).toContain('data-focus="false"')
 })
 

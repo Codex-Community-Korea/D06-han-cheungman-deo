@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { Floor, State } from '../types'
 import { nextFloor } from '../game/roster'
@@ -25,6 +25,20 @@ export function FloorControl({ state, hidden, onDepart, children }: {
   const focus = state.phase === 'interview'
   const activeCharacter = open ? waitingPassengers(state)[0] : undefined
   const character = activeCharacter ? characters[activeCharacter] : undefined
+  const bustPath = character?.bust
+  const bustImage = useRef<HTMLImageElement>(null)
+  const [decodedBust, setDecodedBust] = useState<string | undefined>()
+  const showBust = focus && !!bustPath && decodedBust === bustPath
+
+  useEffect(() => {
+    const image = bustImage.current
+    if (!image || !bustPath) return
+    let cancelled = false
+    image.decode().then(() => {
+      if (!cancelled) setDecodedBust(bustPath)
+    }).catch(() => {})
+    return () => { cancelled = true }
+  }, [bustPath])
   const valid = canConfirmFloor(input, destination, !active || !canDepart(state))
   const label = (active && destination !== undefined ? destination : state.floor)
   const floorLabel = label === 1 ? '1F' : `B${label}`
@@ -35,11 +49,12 @@ export function FloorControl({ state, hidden, onDepart, children }: {
 
   return (
     <section className="floor-control" hidden={hidden} aria-label="승강기 운전실">
-      <div className="floor-control-scene" data-doors-open={open} data-focus={focus}>
+      <div className="floor-control-scene" data-doors-open={open} data-focus={focus} data-bust-visible={showBust}>
         <div className="floor-camera">
           <img className="elevator-art" src="/images/ui/elevator-panel.png" alt="승강기 문과 숫자 조작판" width={1670} height={942} />
           <div className="doorway" aria-hidden="true">
-            {character?.portrait && <img className="door-character" src={character.portrait} alt="" />}
+            {character?.portrait && <img className="door-character door-character-full" src={character.portrait} alt="" />}
+            {bustPath && <img className="door-character door-character-bust" ref={bustImage} src={bustPath} alt="" decoding="async" />}
             <img className="door-left" src="/images/ui/elevator-panel.png" alt="" width={1670} height={942} />
             <img className="door-right" src="/images/ui/elevator-panel.png" alt="" width={1670} height={942} />
           </div>
